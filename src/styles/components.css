@@ -160,6 +160,7 @@
   transform: scale(1.1);
 }
 */
+/*
 .brand-i-dot,
 .brand-c-dot {
   transition: filter 0.28s var(--ease-out), transform 0.28s var(--ease-out);
@@ -180,6 +181,15 @@
 
 .brand-logo:hover .brand-subword-it {
   text-shadow: 0 0 10px rgba(255, 132, 66, 0.45);
+}
+*/
+/* Gene - Nov, 29, 2026: Hover illumination for embedded orange i-t-c letters inside harmony wordmark */
+.brand-itc-group {
+  transition: filter 0.28s var(--ease-out);
+}
+
+.brand-logo:hover .brand-itc-group {
+  filter: drop-shadow(0 0 5px rgba(255, 132, 66, 0.58)) brightness(1.06);
 }
 
 .brand-subword {

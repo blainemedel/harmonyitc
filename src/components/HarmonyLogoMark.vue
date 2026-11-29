@@ -74,6 +74,7 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
     <span class="brand-subword">IT CONSULTANCY</span>
   </span>
   -->
+  <!--
   <span v-if="variant === 'header'" class="brand-lockup">
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -100,7 +101,9 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
         <path d="M 117 24 V 60" />
         <path d="M 117 42 A 12.5 14 0 0 1 142 42 V 60" />
         <path d="M 142 42 A 12.5 14 0 0 1 167 42 V 60" />
+  -->
         <!-- <circle cx="196" cy="42" r="14" /> -->
+  <!--
         <path d="M 206.24 32.45 A 14 14 0 1 0 206.24 51.55" />
         <circle cx="210" cy="42" r="4.2" fill="#ff8442" stroke="none" class="brand-c-dot" />
         <path d="M 225 24 V 60" />
@@ -111,17 +114,118 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
     </svg>
     <span class="brand-subword"><span class="brand-subword-it">IT</span> CONSULTANCY</span>
   </span>
+  -->
+  <!-- Gene - Nov, 29, 2026: Illuminated full i-t-c in coral orange inside harmony (orange i stem in h, subtle t in r, orange c arc in o) -->
+  <!--
+  <span v-if="variant === 'header'" class="brand-lockup">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 4 328 84"
+      class="brand-lockup-svg"
+      role="img"
+      aria-label="Harmony IT Consultancy"
+    >
+      <g
+        transform="translate(16, 12)"
+        fill="none"
+        stroke="#fdffff"
+        stroke-width="8"
+        stroke-linecap="butt"
+        stroke-linejoin="round"
+      >
+        <path d="M 4 42 A 14 14 0 0 1 32 42 V 60" />
+        <circle cx="60" cy="42" r="14" />
+        <path d="M 74 24 V 60" />
+        <path d="M 117 24 V 60" />
+        <path d="M 117 42 A 12.5 14 0 0 1 142 42 V 60" />
+        <path d="M 142 42 A 12.5 14 0 0 1 167 42 V 60" />
+        <path d="M 205.73 31.93 A 14 14 0 0 1 205.73 52.07" />
+        <path d="M 225 24 V 60" />
+        <path d="M 225 42 A 14 14 0 0 1 253 42 V 60" />
+        <path d="M 270 24 V 42 A 14 14 0 0 0 298 42" />
+        <path d="M 298 24 V 58 A 14 14 0 0 1 284 72 H 276" />
+      </g>
+      <g
+        transform="translate(16, 12)"
+        fill="none"
+        stroke="#ff8442"
+        stroke-width="8"
+        stroke-linecap="butt"
+        stroke-linejoin="round"
+        class="brand-itc-group"
+      >
+        <circle cx="4" cy="11.5" r="4.5" fill="#ff8442" stroke="none" />
+        <path d="M 4 21 V 60" />
+        <path d="M 91 16 V 60" />
+        <path d="M 83 28 H 91" />
+        <path d="M 91 42 A 14 14 0 0 1 105 28 H 108" />
+        <path d="M 205.90 32.10 A 14 14 0 1 0 205.90 51.90" />
+      </g>
+    </svg>
+    <span class="brand-subword">IT CONSULTANCY</span>
+  </span>
+  -->
+  <!-- Gene - Nov, 29, 2026: Moved orange t cross with dot onto h stem, restored clean white r, and restored open orange C with white dot in o -->
+  <span v-if="variant === 'header'" class="brand-lockup">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 4 328 84"
+      class="brand-lockup-svg"
+      role="img"
+      aria-label="Harmony IT Consultancy"
+    >
+      <g
+        transform="translate(16, 12)"
+        fill="none"
+        stroke="#fdffff"
+        stroke-width="8"
+        stroke-linecap="butt"
+        stroke-linejoin="round"
+      >
+        <path d="M 4 42 A 14 14 0 0 1 32 42 V 60" />
+        <circle cx="60" cy="42" r="14" />
+        <path d="M 74 24 V 60" />
+        <path d="M 91 24 V 60" />
+        <path d="M 91 42 A 14 14 0 0 1 105 28 H 108" />
+        <path d="M 117 24 V 60" />
+        <path d="M 117 42 A 12.5 14 0 0 1 142 42 V 60" />
+        <path d="M 142 42 A 12.5 14 0 0 1 167 42 V 60" />
+        <circle cx="210" cy="42" r="4.2" fill="#fdffff" stroke="none" />
+        <path d="M 225 24 V 60" />
+        <path d="M 225 42 A 14 14 0 0 1 253 42 V 60" />
+        <path d="M 270 24 V 42 A 14 14 0 0 0 298 42" />
+        <path d="M 298 24 V 58 A 14 14 0 0 1 284 72 H 276" />
+      </g>
+      <g
+        transform="translate(16, 12)"
+        fill="none"
+        stroke="#ff8442"
+        stroke-width="8"
+        stroke-linecap="butt"
+        stroke-linejoin="round"
+        class="brand-itc-group"
+      >
+        <circle cx="4" cy="5" r="4.2" fill="#ff8442" stroke="none" />
+        <path d="M 4 13 V 60" />
+        <path d="M -4.5 20.5 H 12.5" stroke-width="6" />
+        <path d="M 206.24 32.45 A 14 14 0 1 0 206.24 51.55" />
+      </g>
+    </svg>
+    <span class="brand-subword">IT CONSULTANCY</span>
+  </span>
 
   <!-- Footer giant illuminated harmony wordmark (preserves .footer-giant-wordmark for parallax) -->
   <div v-else-if="variant === 'footer'" class="footer-giant-wordmark footer-giant-wordmark--svg">
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="-4 2 310 78"
+      viewBox="-10 -4 318 84"
       class="footer-giant-wordmark-svg"
       aria-hidden="true"
     >
+      <!-- Gene - Nov, 29, 2026: Expanded footer SVG viewBox (previously "-4 2 310 78") and gradient/mask bounds for h cross wing and raised dot -->
       <defs>
         <!-- Gene - Nov, 29, 2026: Solid gradient + group-level alpha mask eliminates overlapping stroke seams at path junctions -->
+        <!--
         <linearGradient :id="footerGradId" gradientUnits="userSpaceOnUse" x1="0" y1="6" x2="0" y2="76">
           <stop offset="0%" stop-color="#fdffff" />
           <stop offset="100%" :stop-color="isHome ? '#d8eeff' : '#b4d0e9'" />
@@ -133,6 +237,18 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
         <mask :id="footerMaskId" maskUnits="userSpaceOnUse" x="-12" y="-4" width="330" height="90">
           <rect x="-12" y="-4" width="330" height="90" :fill="`url(#${footerMaskGradId})`" />
         </mask>
+        -->
+        <linearGradient :id="footerGradId" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="76">
+          <stop offset="0%" stop-color="#fdffff" />
+          <stop offset="100%" :stop-color="isHome ? '#d8eeff' : '#b4d0e9'" />
+        </linearGradient>
+        <linearGradient :id="footerMaskGradId" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="76">
+          <stop offset="0%" stop-color="#ffffff" :stop-opacity="isHome ? 1 : 0.74" />
+          <stop offset="100%" stop-color="#ffffff" :stop-opacity="isHome ? 0.78 : 0.3" />
+        </linearGradient>
+        <mask :id="footerMaskId" maskUnits="userSpaceOnUse" x="-18" y="-10" width="342" height="100">
+          <rect x="-18" y="-10" width="342" height="100" :fill="`url(#${footerMaskGradId})`" />
+        </mask>
         <filter :id="dotFilterId" x="-60%" y="-60%" width="220%" height="220%">
           <feGaussianBlur stdDeviation="1.4" result="blur" />
           <feMerge>
@@ -141,6 +257,7 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
           </feMerge>
         </filter>
       </defs>
+      <!--
       <g
         fill="none"
         :stroke="`url(#${footerGradId})`"
@@ -166,14 +283,93 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
         <path d="M 117 24 V 60" />
         <path d="M 117 42 A 12.5 14 0 0 1 142 42 V 60" />
         <path d="M 142 42 A 12.5 14 0 0 1 167 42 V 60" />
+      -->
         <!-- Gene - Nov, 29, 2026: Mirrored witty C-in-o coral spark on giant footer wordmark -->
         <!-- <circle cx="196" cy="42" r="14" /> -->
+      <!--
         <path d="M 206.24 32.45 A 14 14 0 1 0 206.24 51.55" />
         <circle cx="210" cy="42" r="4.2" fill="#ff8442" stroke="none" :filter="`url(#${dotFilterId})`" />
         <path d="M 225 24 V 60" />
         <path d="M 225 42 A 14 14 0 0 1 253 42 V 60" />
         <path d="M 270 24 V 42 A 14 14 0 0 0 298 42" />
         <path d="M 298 24 V 58 A 14 14 0 0 1 284 72 H 276" />
+      </g>
+      -->
+      <!-- Gene - Nov, 29, 2026: Mirrored orange i-t-c letters inside giant footer harmony wordmark -->
+      <!--
+      <g
+        :mask="`url(#${footerMaskId})`"
+        fill="none"
+        stroke-width="8"
+        stroke-linecap="butt"
+        stroke-linejoin="round"
+      >
+        <g :stroke="`url(#${footerGradId})`">
+          <path d="M 4 42 A 14 14 0 0 1 32 42 V 60" />
+          <circle cx="60" cy="42" r="14" />
+          <path d="M 74 24 V 60" />
+          <path d="M 117 24 V 60" />
+          <path d="M 117 42 A 12.5 14 0 0 1 142 42 V 60" />
+          <path d="M 142 42 A 12.5 14 0 0 1 167 42 V 60" />
+          <path d="M 205.73 31.93 A 14 14 0 0 1 205.73 52.07" />
+          <path d="M 225 24 V 60" />
+          <path d="M 225 42 A 14 14 0 0 1 253 42 V 60" />
+          <path d="M 270 24 V 42 A 14 14 0 0 0 298 42" />
+          <path d="M 298 24 V 58 A 14 14 0 0 1 284 72 H 276" />
+        </g>
+        <g stroke="#ff8442">
+          <circle
+            cx="4"
+            cy="11.5"
+            r="4.5"
+            fill="#ff8442"
+            stroke="none"
+            :filter="`url(#${dotFilterId})`"
+          />
+          <path d="M 4 21 V 60" />
+          <path d="M 91 16 V 60" />
+          <path d="M 83 28 H 91" />
+          <path d="M 91 42 A 14 14 0 0 1 105 28 H 108" />
+          <path d="M 205.90 32.10 A 14 14 0 1 0 205.90 51.90" />
+        </g>
+      </g>
+      -->
+      <!-- Gene - Nov, 29, 2026: Mirrored h cross-with-dot, clean white r, and orange C with dot on giant footer wordmark -->
+      <g
+        :mask="`url(#${footerMaskId})`"
+        fill="none"
+        stroke-width="8"
+        stroke-linecap="butt"
+        stroke-linejoin="round"
+      >
+        <g :stroke="`url(#${footerGradId})`">
+          <path d="M 4 42 A 14 14 0 0 1 32 42 V 60" />
+          <circle cx="60" cy="42" r="14" />
+          <path d="M 74 24 V 60" />
+          <path d="M 91 24 V 60" />
+          <path d="M 91 42 A 14 14 0 0 1 105 28 H 108" />
+          <path d="M 117 24 V 60" />
+          <path d="M 117 42 A 12.5 14 0 0 1 142 42 V 60" />
+          <path d="M 142 42 A 12.5 14 0 0 1 167 42 V 60" />
+          <circle cx="210" cy="42" r="4.2" :fill="`url(#${footerGradId})`" stroke="none" />
+          <path d="M 225 24 V 60" />
+          <path d="M 225 42 A 14 14 0 0 1 253 42 V 60" />
+          <path d="M 270 24 V 42 A 14 14 0 0 0 298 42" />
+          <path d="M 298 24 V 58 A 14 14 0 0 1 284 72 H 276" />
+        </g>
+        <g stroke="#ff8442">
+          <circle
+            cx="4"
+            cy="5"
+            r="4.2"
+            fill="#ff8442"
+            stroke="none"
+            :filter="`url(#${dotFilterId})`"
+          />
+          <path d="M 4 13 V 60" />
+          <path d="M -4.5 20.5 H 12.5" stroke-width="6" />
+          <path d="M 206.24 32.45 A 14 14 0 1 0 206.24 51.55" />
+        </g>
       </g>
     </svg>
   </div>
