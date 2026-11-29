@@ -22,7 +22,8 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
 </script>
 
 <template>
-  <!-- Header horizontal lockup: Illuminated h harmony | ITC + tracked IT CONSULTANCY -->
+  <!-- Gene - Nov, 29, 2026: Removed redundant right-hand | ITC tag and embedded witty C-in-o spark alongside Illuminated h + highlighted IT subword -->
+  <!--
   <span v-if="variant === 'header'" class="brand-lockup">
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -71,6 +72,44 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
       </g>
     </svg>
     <span class="brand-subword">IT CONSULTANCY</span>
+  </span>
+  -->
+  <span v-if="variant === 'header'" class="brand-lockup">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 4 328 84"
+      class="brand-lockup-svg"
+      role="img"
+      aria-label="Harmony IT Consultancy"
+    >
+      <g
+        transform="translate(16, 12)"
+        fill="none"
+        stroke="#fdffff"
+        stroke-width="8"
+        stroke-linecap="butt"
+        stroke-linejoin="round"
+      >
+        <circle cx="4" cy="11.5" r="4.5" fill="#ff8442" stroke="none" class="brand-i-dot" />
+        <path d="M 4 21 V 60" />
+        <path d="M 4 42 A 14 14 0 0 1 32 42 V 60" />
+        <circle cx="60" cy="42" r="14" />
+        <path d="M 74 24 V 60" />
+        <path d="M 91 24 V 60" />
+        <path d="M 91 42 A 14 14 0 0 1 105 28 H 108" />
+        <path d="M 117 24 V 60" />
+        <path d="M 117 42 A 12.5 14 0 0 1 142 42 V 60" />
+        <path d="M 142 42 A 12.5 14 0 0 1 167 42 V 60" />
+        <!-- <circle cx="196" cy="42" r="14" /> -->
+        <path d="M 206.24 32.45 A 14 14 0 1 0 206.24 51.55" />
+        <circle cx="210" cy="42" r="4.2" fill="#ff8442" stroke="none" class="brand-c-dot" />
+        <path d="M 225 24 V 60" />
+        <path d="M 225 42 A 14 14 0 0 1 253 42 V 60" />
+        <path d="M 270 24 V 42 A 14 14 0 0 0 298 42" />
+        <path d="M 298 24 V 58 A 14 14 0 0 1 284 72 H 276" />
+      </g>
+    </svg>
+    <span class="brand-subword"><span class="brand-subword-it">IT</span> CONSULTANCY</span>
   </span>
 
   <!-- Footer giant illuminated harmony wordmark (preserves .footer-giant-wordmark for parallax) -->
@@ -127,7 +166,10 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
         <path d="M 117 24 V 60" />
         <path d="M 117 42 A 12.5 14 0 0 1 142 42 V 60" />
         <path d="M 142 42 A 12.5 14 0 0 1 167 42 V 60" />
-        <circle cx="196" cy="42" r="14" />
+        <!-- Gene - Nov, 29, 2026: Mirrored witty C-in-o coral spark on giant footer wordmark -->
+        <!-- <circle cx="196" cy="42" r="14" /> -->
+        <path d="M 206.24 32.45 A 14 14 0 1 0 206.24 51.55" />
+        <circle cx="210" cy="42" r="4.2" fill="#ff8442" stroke="none" :filter="`url(#${dotFilterId})`" />
         <path d="M 225 24 V 60" />
         <path d="M 225 42 A 14 14 0 0 1 253 42 V 60" />
         <path d="M 270 24 V 42 A 14 14 0 0 0 298 42" />

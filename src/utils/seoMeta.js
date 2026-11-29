@@ -310,10 +310,14 @@ function renderStaticShell(mainBodyHtml) {
     (item) => `<a href="${escapeHtmlAttr(item.to)}">${escapeHtml(item.label)}</a>`
   ).join(' ');
 
+  // Gene - Nov, 29, 2026: Removed redundant ITC abbreviation from static prerender header brand anchor
+  // const brandAnchorHtml = '<a href="/" class="brand-logo" aria-label="Harmony IT Consultancy Home">Harmony ITC — IT Consultancy</a>';
+  const brandAnchorHtml = '<a href="/" class="brand-logo" aria-label="Harmony IT Consultancy Home">Harmony — IT Consultancy</a>';
+
   return `<div class="app-shell">
   <header class="site-header">
     <div class="header-inner">
-      <a href="/" class="brand-logo" aria-label="Harmony IT Consultancy Home">Harmony ITC — IT Consultancy</a>
+      ${brandAnchorHtml}
       <nav class="nav-links" aria-label="Main Navigation">${navLinks}</nav>
     </div>
   </header>

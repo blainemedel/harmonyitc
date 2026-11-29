@@ -147,6 +147,8 @@
   overflow: visible;
 }
 
+/* Gene - Nov, 29, 2026: Extended coral spark hover glow to both i-in-h and c-in-o dots and illuminated IT subword prefix */
+/*
 .brand-i-dot {
   transition: filter 0.28s var(--ease-out), transform 0.28s var(--ease-out);
   transform-box: fill-box;
@@ -156,6 +158,28 @@
 .brand-logo:hover .brand-i-dot {
   filter: drop-shadow(0 0 6px rgba(255, 132, 66, 0.72));
   transform: scale(1.1);
+}
+*/
+.brand-i-dot,
+.brand-c-dot {
+  transition: filter 0.28s var(--ease-out), transform 0.28s var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brand-logo:hover .brand-i-dot,
+.brand-logo:hover .brand-c-dot {
+  filter: drop-shadow(0 0 6px rgba(255, 132, 66, 0.72));
+  transform: scale(1.1);
+}
+
+.brand-subword-it {
+  color: var(--accent-amber);
+  transition: text-shadow 0.28s var(--ease-out);
+}
+
+.brand-logo:hover .brand-subword-it {
+  text-shadow: 0 0 10px rgba(255, 132, 66, 0.45);
 }
 
 .brand-subword {
