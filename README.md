@@ -21,12 +21,17 @@ All copy, links, founder profiles, project case studies, and display flags live 
 
 ## Project Structure
 
+<!-- Gene - Nov, 29, 2026: Updated Project Structure annotations from Resend to Gmail SMTP (Nodemailer) -->
+<!-- Previous lines:
+│   └── contact.js              # Vercel Node Function (Resend email delivery + Custom Metrics)
+│   │   └── contactInquiry.js   # Form validation, HTML escaping, Resend payload builder, query parsing
+-->
 ```text
 harmonyitc/
 ├── api/
-│   └── contact.js              # Vercel Node Function (Resend email delivery + Custom Metrics)
+│   └── contact.js              # Vercel Node Function (Gmail SMTP via Nodemailer + Custom Metrics)
 ├── index.html                  # Vite SPA entry point (SEO, Open Graph, favicons, Plus Jakarta Sans)
-├── package.json                # Vue 3, Vue Router 4, @vercel/functions, Vite scripts
+├── package.json                # Vue 3, Vue Router 4, nodemailer, @vercel/functions, Vite scripts
 ├── vite.config.js              # Vite configuration (@ alias -> src/)
 ├── vercel.json                 # Legacy .html -> clean route 301 redirects, SPA rewrite (excluding /api/), headers
 ├── public/                     # Static root files (favicons, OG logo, robots.txt, sitemap.xml)
@@ -39,7 +44,7 @@ harmonyitc/
 │   │   └── mediaAssets.js      # Vite-bundled image imports
 │   ├── utils/
 │   │   ├── briefBuilder.js     # Brief formatting, fallback mailto builder, and platform filtering
-│   │   └── contactInquiry.js   # Form validation, HTML escaping, Resend payload builder, query parsing
+│   │   └── contactInquiry.js   # Form validation, HTML escaping, Nodemailer options builder, query parsing
 │   ├── composables/            # Clipboard toast, scroll lock, scroll-reveal/parallax, 3D tilt
 │   ├── components/             # AmbientBackdrop, SiteHeader, SiteFooter, HarmonyMotionStage, PillarArtwork, UnifiedCtaStrip, CaseStudyModal, BackToTop
 │   ├── views/                  # HomeView, AboutView, ProjectsView, ContactView, NotFoundView
@@ -73,14 +78,21 @@ npm run preview
 - **Framework Preset:** `Vite`
 - **Build Command:** `npm run build`
 - **Output Directory:** `dist`
-- **Environment Variables (for `/api/contact` email delivery via Resend):**
-  - `RESEND_API_KEY` — Resend API key
-  - `CONTACT_FROM_EMAIL` — Verified sender address on Resend (e.g. `HarmonyITC Website <noreply@harmonyitc.dev>`)
+<!-- Gene - Nov, 29, 2026: Switched /api/contact documentation from Resend to free Gmail SMTP via Nodemailer -->
+<!-- - **Environment Variables (for `/api/contact` email delivery via Resend):** -->
+<!--   - `RESEND_API_KEY` — Resend API key -->
+<!--   - `CONTACT_FROM_EMAIL` — Verified sender address on Resend (e.g. `HarmonyITC Website <noreply@harmonyitc.dev>`) -->
+- **Environment Variables (for `/api/contact` free Gmail SMTP delivery via Nodemailer):**
+  - `GMAIL_USER` — Gmail address authenticating SMTP (e.g. `harmonyitco@gmail.com`)
+  - `GMAIL_APP_PASSWORD` — 16-character Google App Password (requires 2-Step Verification enabled on the Gmail account)
+  - `CONTACT_FROM_NAME` *(optional)* — Display name in the `From` header (defaults to `HarmonyITC Website`)
   <!-- Gene - Nov, 24, 2026: Updated default/contact email to harmonyitco@gmail.com -->
   <!-- - `CONTACT_TO_EMAIL` *(optional)* — Recipient address (defaults to `inquiries@harmonyitc.com`) -->
   - `CONTACT_TO_EMAIL` *(optional)* — Recipient address (defaults to `harmonyitco@gmail.com`)
-- If `RESEND_API_KEY` or `CONTACT_FROM_EMAIL` are not configured yet, the Contact form falls back cleanly to 1-click **Open Prefilled Email** and **Copy Brief**.
-- `api/contact.js` emits low-cardinality Vercel Custom Metrics: `contact.submissions` and `contact.resend_duration_ms`.
+<!-- - If `RESEND_API_KEY` or `CONTACT_FROM_EMAIL` are not configured yet, the Contact form falls back cleanly to 1-click **Open Prefilled Email** and **Copy Brief**. -->
+- If `GMAIL_USER` or `GMAIL_APP_PASSWORD` are not configured yet, the Contact form falls back cleanly to 1-click **Open Prefilled Email** and **Copy Brief**.
+<!-- - `api/contact.js` emits low-cardinality Vercel Custom Metrics: `contact.submissions` and `contact.resend_duration_ms`. -->
+- `api/contact.js` emits low-cardinality Vercel Custom Metrics: `contact.submissions` and `contact.smtp_duration_ms`.
 
 ## Contact
 

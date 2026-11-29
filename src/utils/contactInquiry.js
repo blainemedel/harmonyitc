@@ -62,9 +62,11 @@ export function validateInquiryPayload(raw, validPriorityIds = []) {
   };
 }
 
-/**
- * Builds the Resend REST API payload with safe HTML escaping.
- */
+// Gene - Nov, 29, 2026: Build Nodemailer-compatible contact email options with safe HTML escaping and CRLF header sanitization
+// /**
+//  * Builds the Resend REST API payload with safe HTML escaping.
+//  */
+/*
 export function buildResendEmailPayload({ data, priorityList, fromEmail, toEmail }) {
   const labelById = Object.fromEntries(priorityList.map((p) => [p.id, p.briefLabel]));
   const selectedLabels = data.priorities.map((id) => labelById[id]).filter(Boolean);
@@ -107,6 +109,58 @@ export function buildResendEmailPayload({ data, priorityList, fromEmail, toEmail
     from: fromEmail,
     to: [toEmail],
     reply_to: data.email,
+    subject,
+    text,
+    html
+  };
+}
+*/
+
+/**
+ * Builds Nodemailer-compatible contact email options with safe HTML escaping.
+ */
+export function buildContactMailOptions({ data, priorityList, fromEmail, toEmail }) {
+  const labelById = Object.fromEntries(priorityList.map((p) => [p.id, p.briefLabel]));
+  const selectedLabels = data.priorities.map((id) => labelById[id]).filter(Boolean);
+  const focusSummary = selectedLabels.length > 0 ? selectedLabels.join(', ') : 'General Consultation';
+
+  const subjectTarget = String(data.company || data.name).replace(/[\r\n]+/g, ' ').trim();
+  const subject = `HarmonyITC Inquiry from ${subjectTarget}`;
+
+  const text = [
+    'New Harmony IT Consultancy Inquiry',
+    '==================================',
+    `Name: ${data.name}`,
+    `Email: ${data.email}`,
+    `Company: ${data.company || 'Not specified'}`,
+    `Focus Areas: ${focusSummary}`,
+    '',
+    'Project Notes:',
+    data.message
+  ].join('\n');
+
+  const focusListHtml =
+    selectedLabels.length > 0
+      ? `<ul>${selectedLabels.map((label) => `<li>${escapeHtml(label)}</li>`).join('')}</ul>`
+      : '<p>General Consultation</p>';
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #0c2d4f; line-height: 1.55;">
+      <h2 style="margin: 0 0 12px;">New Inquiry &mdash; Harmony IT Consultancy</h2>
+      <p><strong>Name:</strong> ${escapeHtml(data.name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
+      <p><strong>Company:</strong> ${escapeHtml(data.company || 'Not specified')}</p>
+      <p><strong>Focus Areas:</strong></p>
+      ${focusListHtml}
+      <p><strong>Project Details:</strong></p>
+      <pre style="white-space: pre-wrap; font-family: inherit; background: #f4f7fb; padding: 12px; border-radius: 8px;">${escapeHtml(data.message)}</pre>
+    </div>
+  `.trim();
+
+  return {
+    from: fromEmail,
+    to: toEmail,
+    replyTo: data.email,
     subject,
     text,
     html

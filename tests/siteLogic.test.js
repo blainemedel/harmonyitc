@@ -20,12 +20,22 @@ import {
   buildInquiryFallbackMailto,
   filterProjectsByCategory
 } from '../src/utils/briefBuilder.js';
+// Gene - Nov, 29, 2026: Switched contactInquiry tests from Resend payload to Nodemailer contact options & /api/contact handler
+/*
 import {
   escapeHtml,
   validateInquiryPayload,
   buildResendEmailPayload,
   parseContactQuery
 } from '../src/utils/contactInquiry.js';
+*/
+import {
+  escapeHtml,
+  validateInquiryPayload,
+  buildContactMailOptions,
+  parseContactQuery
+} from '../src/utils/contactInquiry.js';
+import { POST as contactPostHandler } from '../api/contact.js';
 // Gene - Nov, 24, 2026: Imported particleOrbGeometry helpers for HeroParticleOrb unit tests
 import {
   computeOrbLayout,
@@ -155,7 +165,9 @@ describe('briefBuilder helpers & platform filtering', () => {
   });
 });
 
-describe('contactInquiry validation, escaping, Resend payload, and query parsing', () => {
+// Gene - Nov, 29, 2026: Updated describe label and tests for Nodemailer contact options & /api/contact POST handler
+// describe('contactInquiry validation, escaping, Resend payload, and query parsing', () => {
+describe('contactInquiry validation, escaping, mail options, and query parsing', () => {
   it('validates clean input, detects honeypot spam, and rejects bad fields', () => {
     const good = validateInquiryPayload(
       {
@@ -202,6 +214,8 @@ describe('contactInquiry validation, escaping, Resend payload, and query parsing
     assert.ok(invalid.errors.message);
   });
 
+  // Gene - Nov, 29, 2026: Replaced Resend payload test with Nodemailer mail options, CRLF sanitization, and /api/contact handler tests
+  /*
   it('escapes HTML safely inside Resend email payloads', () => {
     assert.equal(escapeHtml('<script>"alert"</script>'), '&lt;script&gt;&quot;alert&quot;&lt;/script&gt;');
 
@@ -225,6 +239,98 @@ describe('contactInquiry validation, escaping, Resend payload, and query parsing
     assert.match(payload.text, /Operations System/);
     assert.doesNotMatch(payload.html, /<script>|<img src=x/);
     assert.match(payload.html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  });
+  */
+
+  it('escapes HTML safely and strips CRLF in Nodemailer contact mail options', () => {
+    assert.equal(escapeHtml('<script>"alert"</script>'), '&lt;script&gt;&quot;alert&quot;&lt;/script&gt;');
+
+    const mailOptions = buildContactMailOptions({
+      data: {
+        name: 'Alex <Admin>',
+        email: 'alex@example.com',
+        company: 'Test & Co\r\nBcc: evil@example.com',
+        message: 'Hello <img src=x onerror=alert(1)>',
+        priorities: ['operations']
+      },
+      priorityList: priorities,
+      fromEmail: 'HarmonyITC Website <sender@example.com>',
+      toEmail: SITE_META.email
+    });
+
+    assert.equal(mailOptions.from, 'HarmonyITC Website <sender@example.com>');
+    assert.equal(mailOptions.to, 'harmonyitco@gmail.com');
+    assert.equal(mailOptions.replyTo, 'alex@example.com');
+    assert.equal(mailOptions.subject, 'HarmonyITC Inquiry from Test & Co Bcc: evil@example.com');
+    assert.doesNotMatch(mailOptions.subject, /[\r\n]/);
+    assert.match(mailOptions.text, /Operations System/);
+    assert.doesNotMatch(mailOptions.html, /<script>|<img src=x/);
+    assert.match(mailOptions.html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  });
+
+  it('handles missing Gmail SMTP env vars, validation errors, and honeypot in /api/contact', async () => {
+    const prevGmailUser = process.env.GMAIL_USER;
+    const prevGmailPass = process.env.GMAIL_APP_PASSWORD;
+    delete process.env.GMAIL_USER;
+    delete process.env.GMAIL_APP_PASSWORD;
+
+    try {
+      const unconfiguredReq = new Request('https://example.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Alex Rivera',
+          email: 'alex@example.com',
+          company: 'Northwind',
+          message: 'Interested in building a custom subscriber portal.',
+          priorities: ['web'],
+          website: ''
+        })
+      });
+      const unconfiguredRes = await contactPostHandler(unconfiguredReq);
+      assert.equal(unconfiguredRes.status, 503);
+      const unconfiguredBody = await unconfiguredRes.json();
+      assert.equal(unconfiguredBody.ok, false);
+      assert.equal(unconfiguredBody.code, 'NOT_CONFIGURED');
+
+      const invalidReq = new Request('https://example.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'A',
+          email: 'bad',
+          message: 'short',
+          website: ''
+        })
+      });
+      const invalidRes = await contactPostHandler(invalidReq);
+      assert.equal(invalidRes.status, 400);
+      const invalidBody = await invalidRes.json();
+      assert.equal(invalidBody.ok, false);
+      assert.ok(invalidBody.fieldErrors.name);
+      assert.ok(invalidBody.fieldErrors.email);
+      assert.ok(invalidBody.fieldErrors.message);
+
+      const honeypotReq = new Request('https://example.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Bot',
+          email: 'bot@example.com',
+          message: 'Spam payload.',
+          website: 'https://spam.example.com'
+        })
+      });
+      const honeypotRes = await contactPostHandler(honeypotReq);
+      assert.equal(honeypotRes.status, 200);
+      const honeypotBody = await honeypotRes.json();
+      assert.deepEqual(honeypotBody, { ok: true, delivered: true });
+    } finally {
+      if (prevGmailUser === undefined) delete process.env.GMAIL_USER;
+      else process.env.GMAIL_USER = prevGmailUser;
+      if (prevGmailPass === undefined) delete process.env.GMAIL_APP_PASSWORD;
+      else process.env.GMAIL_APP_PASSWORD = prevGmailPass;
+    }
   });
 
   it('parses ?focus= and ?project= query params and defaults scopes to unselected', () => {
