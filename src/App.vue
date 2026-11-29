@@ -53,6 +53,9 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="app-shell">
+    <!-- Gene - Nov, 29, 2026: Added skip-to-content accessibility link and #main-content landmark -->
+    <a href="#main-content" class="skip-to-content">Skip to main content</a>
+
     <div
       class="scroll-progress-bar"
       :style="{ width: `${scrollProgressPct}%` }"
@@ -63,7 +66,8 @@ onBeforeUnmount(() => {
 
     <SiteHeader />
 
-    <main>
+    <!-- <main> -->
+    <main id="main-content" tabindex="-1">
       <RouterView v-slot="{ Component }">
         <Transition name="route-fade" mode="out-in">
           <component :is="Component" />

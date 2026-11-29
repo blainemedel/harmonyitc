@@ -3,7 +3,9 @@
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { NAV_ITEMS, DISPLAY_CONFIG } from '@/data/siteContent';
-import { BRAND_ASSETS } from '@/data/mediaAssets';
+// Gene - Nov, 29, 2026: Replaced PNG brand lockup with reusable Illuminated h vector component
+// import { BRAND_ASSETS } from '@/data/mediaAssets';
+import HarmonyLogoMark from '@/components/HarmonyLogoMark.vue';
 import { setBodyScrollLock } from '@/composables/useScrollLock';
 
 const route = useRoute();
@@ -76,6 +78,8 @@ onBeforeUnmount(() => {
           decoding="async"
         />
         -->
+        <!-- Gene - Nov, 29, 2026: Upgraded header lockup to Concept 03 Illuminated h pure-vector mark + ITC tag -->
+        <!--
         <span class="brand-mark-wrap" aria-hidden="true">
           <img
             :src="BRAND_ASSETS.icon"
@@ -91,6 +95,8 @@ onBeforeUnmount(() => {
           <span class="brand-wordmark">harmony</span>
           <span class="brand-subword">IT CONSULTANCY</span>
         </span>
+        -->
+        <HarmonyLogoMark variant="header" />
       </RouterLink>
 
       <div class="header-right">

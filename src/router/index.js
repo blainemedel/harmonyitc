@@ -1,6 +1,8 @@
 // Gene - Nov, 23, 2026: Vue Router 4 history configuration, route metadata, canonical/OG synchronization, and hash scrolling
+// Gene - Nov, 29, 2026: Connected shared seoMeta helper for unified route titles, robots noindex on 404, canonical sync, and dynamic JSON-LD
 import { createRouter, createWebHistory } from 'vue-router';
 import { SITE_META } from '@/data/siteContent';
+import { getRouteSeoMeta, buildRouteJsonLd } from '@/utils/seoMeta';
 import HomeView from '@/views/HomeView.vue';
 
 const routes = [
@@ -8,50 +10,31 @@ const routes = [
     path: '/',
     name: 'home',
     component: HomeView,
-    meta: {
-      title: 'Harmony IT Consultancy — Practical Web & Business Systems',
-      description:
-        'Harmony IT Consultancy builds custom websites and web tools around how your business operates, helping fix workflow bottlenecks, strengthen your online presence, simplify daily tasks, and grow steady revenue.'
-    }
+    meta: getRouteSeoMeta('home', '/')
   },
   {
     path: '/about',
     name: 'about',
     component: () => import('@/views/AboutView.vue'),
-    meta: {
-      title: 'About Us — Harmony IT Consultancy',
-      description:
-        'Meet Paulo, Gene, and Bry at Harmony IT Consultancy. We build practical websites, dependable backends, and clean user experiences tailored to your team.'
-    }
+    meta: getRouteSeoMeta('about', '/about')
   },
   {
     path: '/projects',
     name: 'projects',
     component: () => import('@/views/ProjectsView.vue'),
-    meta: {
-      title: 'Projects — Harmony IT Consultancy',
-      description:
-        'Explore live SwitchFiber web platforms built by Harmony IT Consultancy: SwitchFiber Admin Network Management, the SwitchFiber Public & Subscriber Portal, and the Field Technician Terminal.'
-    }
+    meta: getRouteSeoMeta('projects', '/projects')
   },
   {
     path: '/contact',
     name: 'contact',
     component: () => import('@/views/ContactView.vue'),
-    meta: {
-      title: 'Contact Us — Harmony IT Consultancy',
-      description:
-        'Start a conversation with Harmony IT Consultancy. Put together a quick project brief and connect directly with Paulo, Gene, and Bry.'
-    }
+    meta: getRouteSeoMeta('contact', '/contact')
   },
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/views/NotFoundView.vue'),
-    meta: {
-      title: 'Page Not Found — Harmony IT Consultancy',
-      description: 'The requested page could not be found on Harmony IT Consultancy.'
-    }
+    meta: getRouteSeoMeta('not-found', '/404')
   }
 ];
 
@@ -69,6 +52,7 @@ const router = createRouter({
   }
 });
 
+/*
 function setMetaContent(selector, content) {
   const el = document.querySelector(selector);
   if (el && content) {
@@ -93,6 +77,59 @@ router.afterEach((to) => {
   const canonicalEl = document.querySelector('link[rel="canonical"]');
   if (canonicalEl) {
     canonicalEl.setAttribute('href', canonicalUrl);
+  }
+});
+*/
+function setMetaContent(selector, attrName, attrVal, content) {
+  let el = document.querySelector(selector);
+  if (!el && content) {
+    el = document.createElement('meta');
+    el.setAttribute(attrName, attrVal);
+    document.head.appendChild(el);
+  }
+  if (el && content) {
+    el.setAttribute('content', content);
+  }
+}
+
+router.afterEach((to) => {
+  const routeKey = typeof to.name === 'string' ? to.name : 'not-found';
+  const seo = getRouteSeoMeta(routeKey, to.path);
+  const resolvedTitle = seo.title || SITE_META.brandName;
+
+  document.title = resolvedTitle;
+  setMetaContent('meta[name="description"]', 'name', 'description', seo.description);
+  setMetaContent('meta[name="robots"]', 'name', 'robots', seo.robots);
+  setMetaContent('meta[property="og:title"]', 'property', 'og:title', resolvedTitle);
+  setMetaContent('meta[property="og:description"]', 'property', 'og:description', seo.description);
+  setMetaContent('meta[property="og:url"]', 'property', 'og:url', seo.canonicalUrl || `${SITE_META.domain}/`);
+  setMetaContent('meta[name="twitter:title"]', 'name', 'twitter:title', resolvedTitle);
+  setMetaContent('meta[name="twitter:description"]', 'name', 'twitter:description', seo.description);
+
+  let canonicalEl = document.querySelector('link[rel="canonical"]');
+  if (seo.canonicalUrl) {
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute('href', seo.canonicalUrl);
+  } else if (canonicalEl) {
+    canonicalEl.remove();
+  }
+
+  const jsonLdPayload = buildRouteJsonLd(routeKey, to.path);
+  let jsonLdEl = document.getElementById('harmony-seo-jsonld');
+  if (jsonLdPayload) {
+    if (!jsonLdEl) {
+      jsonLdEl = document.createElement('script');
+      jsonLdEl.id = 'harmony-seo-jsonld';
+      jsonLdEl.type = 'application/ld+json';
+      document.head.appendChild(jsonLdEl);
+    }
+    jsonLdEl.textContent = JSON.stringify(jsonLdPayload);
+  } else if (jsonLdEl) {
+    jsonLdEl.remove();
   }
 });
 

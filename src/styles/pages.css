@@ -2083,6 +2083,12 @@
   border-bottom-color: rgba(216, 238, 255, 0.45);
 }
 
+/* Gene - Nov, 29, 2026: Reset semantic capability h3 wrapper so accordion layout stays identical */
+.cap-row-heading {
+  margin: 0;
+  font: inherit;
+}
+
 .cap-row-trigger {
   width: 100%;
   background: transparent;
@@ -2968,6 +2974,10 @@
 }
 
 @media (max-width: 600px) {
+  /* Gene - Nov, 29, 2026: Scale Illuminated h header lockup cleanly on narrow mobile viewports */
+  .brand-lockup-svg {
+    height: 24px;
+  }
   .brand-subword {
     display: none;
   }

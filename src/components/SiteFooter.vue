@@ -2,6 +2,8 @@
 <script setup>
 import { RouterLink } from 'vue-router';
 import { NAV_ITEMS, SITE_META } from '@/data/siteContent';
+// Gene - Nov, 29, 2026: Added Illuminated h vector wordmark component for SiteFooter
+import HarmonyLogoMark from '@/components/HarmonyLogoMark.vue';
 
 defineProps({
   isHome: {
@@ -27,7 +29,9 @@ defineProps({
       </div>
     </div>
     <div class="footer-wordmark-wrap" aria-hidden="true">
-      <span class="footer-giant-wordmark">harmony</span>
+      <!-- Gene - Nov, 29, 2026: Upgraded giant footer wordmark to Illuminated h vector mark while preserving parallax hook -->
+      <!-- <span class="footer-giant-wordmark">harmony</span> -->
+      <HarmonyLogoMark variant="footer" :is-home="isHome" />
     </div>
   </footer>
 </template>

@@ -128,13 +128,16 @@ watch(
               :aria-label="`Inspect ${project.title} case study`"
               @click="openCaseStudy(project, $event)"
             >
+              <!-- Gene - Nov, 29, 2026: Eager high-priority LCP loading for first showcase project image and async decoding -->
               <img
                 :src="PROJECT_THUMBNAILS[project.imageKey]"
                 :alt="project.alt"
                 :width="project.width"
                 :height="project.height"
                 class="project-media-img"
-                loading="lazy"
+                :loading="idx === 0 ? 'eager' : 'lazy'"
+                :fetchpriority="idx === 0 ? 'high' : 'auto'"
+                decoding="async"
               />
               <span class="bento-inspect-chip" aria-hidden="true">Inspect &#8599;</span>
             </button>

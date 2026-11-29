@@ -81,6 +81,7 @@ useCardTilt(viewRef);
         <div class="founders-editorial-grid">
           <article v-for="founder in ABOUT_DATA.team.founders" :key="founder.id" class="founder-card">
             <div class="founder-portrait-frame">
+              <!-- Gene - Nov, 29, 2026: Added async image decoding on founder portraits -->
               <img
                 :src="FOUNDER_PHOTOS[founder.imageKey]"
                 :alt="founder.alt"
@@ -89,6 +90,7 @@ useCardTilt(viewRef);
                 :width="founder.width"
                 :height="founder.height"
                 loading="lazy"
+                decoding="async"
               />
             </div>
 

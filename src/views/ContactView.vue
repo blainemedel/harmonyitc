@@ -221,6 +221,8 @@ onBeforeUnmount(() => {
 
           <!-- Right: Frameless Hairline Inquiry Form -->
           <div class="contact-editorial-right">
+            <!-- Gene - Nov, 29, 2026: Added semantic h2 landmark for the Contact inquiry form -->
+            <h2 class="sr-only">Project Inquiry Form</h2>
             <div v-if="referencedProjectTitle" class="referenced-project-note">
               Inspired by: <strong>{{ referencedProjectTitle }}</strong>
             </div>

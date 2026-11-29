@@ -1,0 +1,26 @@
+{
+  "name": "Harmony IT Consultancy",
+  "short_name": "Harmony ITC",
+  "description": "Custom websites, operations dashboards, digital billing portals, and mobile field apps engineered by Paulo, Gene, and Bry.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c2d4f",
+  "theme_color": "#17395c",
+  "icons": [
+    {
+      "src": "/harmony-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/harmony-icon.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

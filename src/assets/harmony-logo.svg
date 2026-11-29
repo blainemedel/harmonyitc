@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 114" role="img" aria-label="Harmony IT Consultancy Lockup">
+  <g transform="translate(16, 12)" fill="none" stroke="#fdffff" stroke-width="8" stroke-linecap="butt" stroke-linejoin="round">
+    <circle cx="4" cy="11.5" r="4.5" fill="#ff8442" stroke="none"/>
+    <path d="M 4 21 V 60"/>
+    <path d="M 4 42 A 14 14 0 0 1 32 42 V 60"/>
+    <circle cx="60" cy="42" r="14"/>
+    <path d="M 74 24 V 60"/>
+    <path d="M 91 24 V 60"/>
+    <path d="M 91 42 A 14 14 0 0 1 105 28 H 108"/>
+    <path d="M 117 24 V 60"/>
+    <path d="M 117 42 A 12.5 14 0 0 1 142 42 V 60"/>
+    <path d="M 142 42 A 12.5 14 0 0 1 167 42 V 60"/>
+    <circle cx="196" cy="42" r="14"/>
+    <path d="M 225 24 V 60"/>
+    <path d="M 225 42 A 14 14 0 0 1 253 42 V 60"/>
+    <path d="M 270 24 V 42 A 14 14 0 0 0 298 42"/>
+    <path d="M 298 24 V 58 A 14 14 0 0 1 284 72 H 276"/>
+  </g>
+  <line x1="336" y1="30" x2="336" y2="74" stroke="rgba(180, 208, 233, 0.34)" stroke-width="1.5"/>
+  <g transform="translate(352, 39) scale(1.45)" fill="none" stroke-width="3.2" stroke-linecap="butt" stroke-linejoin="round">
+    <path d="M 4 2 V 20" stroke="#b4d0e9"/>
+    <path d="M 14 3.5 H 28" stroke="#ff8442"/>
+    <path d="M 21 3.5 V 20" stroke="#b4d0e9"/>
+    <path d="M 49 6.2 A 8.5 8.5 0 1 0 49 15.8" stroke="#b4d0e9"/>
+    <circle cx="48" cy="11" r="2.1" fill="#ff8442" stroke="none"/>
+  </g>
+  <text x="16" y="101" fill="#9cb7d4" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5" font-weight="700" letter-spacing="0.24em">IT CONSULTANCY</text>
+</svg>

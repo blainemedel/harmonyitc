@@ -1,0 +1,20 @@
+# Harmony IT Consultancy (Harmony ITC)
+
+> Web & Systems Studio building custom websites, internal operations consoles, digital billing portals, and cross-platform mobile field apps directly with its founding team.
+
+- Domain: https://harmonyitc.dev/
+- Direct Email: harmonyitco@gmail.com
+
+## Core Pages
+
+- [Home](https://harmonyitc.dev/): Overview of capabilities across Web Platforms, Operations Systems, Mobile Field Apps, and Digital Portals.
+- [About Us](https://harmonyitc.dev/about): Founding engineers and UX/QA lead — Paulo Antazo (Backend & Cloud), Gene Medel (Frontend & Systems), and Bry Medel (Operations, UX/UI & QA) — and our 4-step workflow.
+- [Projects](https://harmonyitc.dev/projects): Live SwitchFiber case studies covering SwitchFiber Admin Network Management, the SwitchFiber Public & Subscriber Portal across 9 municipalities in Rizal, and the Switch Fiber Field Technician Terminal mobile app.
+- [Contact Us](https://harmonyitc.dev/contact): Project brief builder and direct contact channel to Paulo, Gene, and Bry.
+
+## Services
+
+- **Web Platforms**: Custom Vue and modern web SPAs, serviceability and signup flows, performance, and technical SEO.
+- **Operations Systems**: Role-based admin consoles, operations dashboards, job dispatch, and REST API architecture.
+- **Mobile Field Apps**: Cross-platform Flutter terminals with live work-order synchronization and offline-first UX.
+- **Digital Portals**: Online signup, status tracking, and digital payment integrations.

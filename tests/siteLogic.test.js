@@ -42,6 +42,16 @@ import {
   createOrbParticles,
   buildShellEdges
 } from '../src/utils/particleOrbGeometry.js';
+// Gene - Nov, 29, 2026: Imported seoMeta helpers for SEO metadata, Schema.org JSON-LD, and prerender HTML tests
+import {
+  INDEXABLE_ROBOTS,
+  NOINDEX_ROBOTS,
+  ROUTE_SEO_CONFIG,
+  getRouteSeoMeta,
+  buildRouteJsonLd,
+  buildPrerenderAppHtml,
+  escapeHtmlAttr
+} from '../src/utils/seoMeta.js';
 
 const { priorities } = CONTACT_DATA.briefBuilder;
 const validPriorityIds = priorities.map((p) => p.id);
@@ -406,6 +416,76 @@ describe('particleOrbGeometry helpers', () => {
       const key = `${a}:${b}`;
       assert.equal(seen.has(key), false);
       seen.add(key);
+    }
+  });
+});
+
+// Gene - Nov, 29, 2026: Added unit tests for route SEO metadata lengths, Schema.org JSON-LD graphs, noindex 404, and prerendered HTML
+describe('SEO metadata, structured data & prerender HTML', () => {
+  it('defines unique SERP-length titles, descriptions, canonicals, and robots for all indexable routes', () => {
+    const routes = [
+      { name: 'home', path: '/', expectedCanonical: 'https://harmonyitc.dev/' },
+      { name: 'about', path: '/about/', expectedCanonical: 'https://harmonyitc.dev/about' },
+      { name: 'projects', path: '/projects?case=switchfiber-admin', expectedCanonical: 'https://harmonyitc.dev/projects' },
+      { name: 'contact', path: '/contact#form', expectedCanonical: 'https://harmonyitc.dev/contact' }
+    ];
+
+    const seenTitles = new Set();
+    const seenDescriptions = new Set();
+
+    for (const r of routes) {
+      assert.ok(ROUTE_SEO_CONFIG[r.name]);
+      const meta = getRouteSeoMeta(r.name, r.path);
+      assert.equal(meta.indexable, true);
+      assert.equal(meta.robots, INDEXABLE_ROBOTS);
+      assert.equal(meta.canonicalUrl, r.expectedCanonical);
+      assert.ok(meta.title.length > 10 && meta.title.length <= 60, `${r.name} title too long (${meta.title.length})`);
+      assert.ok(
+        meta.description.length > 50 && meta.description.length <= 160,
+        `${r.name} description too long (${meta.description.length})`
+      );
+      assert.equal(seenTitles.has(meta.title), false);
+      assert.equal(seenDescriptions.has(meta.description), false);
+      seenTitles.add(meta.title);
+      seenDescriptions.add(meta.description);
+    }
+  });
+
+  it('builds valid Schema.org JSON-LD graphs per route and disables indexing on 404', () => {
+    const homeLd = buildRouteJsonLd('home', '/');
+    assert.ok(homeLd && homeLd['@context'] === 'https://schema.org');
+    assert.ok(homeLd['@graph'].some((n) => n['@type'] === 'ProfessionalService'));
+    assert.ok(homeLd['@graph'].some((n) => n['@type'] === 'WebSite'));
+    assert.ok(homeLd['@graph'].some((n) => n['@type'] === 'WebPage'));
+
+    const aboutLd = buildRouteJsonLd('about', '/about');
+    assert.ok(aboutLd['@graph'].some((n) => n['@type'] === 'AboutPage'));
+    assert.ok(aboutLd['@graph'].some((n) => n['@type'] === 'BreadcrumbList'));
+    assert.equal(aboutLd['@graph'].filter((n) => n['@type'] === 'Person').length, 3);
+
+    const projectsLd = buildRouteJsonLd('projects', '/projects');
+    assert.ok(projectsLd['@graph'].some((n) => n['@type'] === 'CollectionPage'));
+    const itemList = projectsLd['@graph'].find((n) => n['@type'] === 'ItemList');
+    assert.ok(itemList && itemList.itemListElement.length === 3);
+
+    const contactLd = buildRouteJsonLd('contact', '/contact');
+    const contactPage = contactLd['@graph'].find((n) => n['@type'] === 'ContactPage');
+    assert.ok(contactPage && contactPage.mainEntity['@type'] === 'ContactPoint');
+
+    const notFoundMeta = getRouteSeoMeta('not-found', '/unknown-path');
+    assert.equal(notFoundMeta.indexable, false);
+    assert.equal(notFoundMeta.robots, NOINDEX_ROBOTS);
+    assert.equal(notFoundMeta.canonicalUrl, null);
+    assert.equal(buildRouteJsonLd('not-found', '/unknown-path'), null);
+  });
+
+  it('emits semantic prerendered HTML with <h1> and safely escapes attributes', () => {
+    assert.equal(escapeHtmlAttr('A "quoted" & <tag>'), 'A &quot;quoted&quot; &amp; &lt;tag&gt;');
+
+    for (const routeName of ['home', 'about', 'projects', 'contact', 'not-found']) {
+      const html = buildPrerenderAppHtml(routeName);
+      assert.ok(html.includes('<h1>') && html.includes('</h1>'), `${routeName} missing <h1>`);
+      assert.ok(html.includes('<main id="main-content"'), `${routeName} missing main landmark`);
     }
   });
 });

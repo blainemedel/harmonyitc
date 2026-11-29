@@ -69,6 +69,26 @@ button {
   border: 0;
 }
 
+/* Gene - Nov, 29, 2026: Accessible keyboard skip link styling */
+.skip-to-content {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 999;
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  background: var(--matte-wall-deep);
+  color: var(--text-primary);
+  border: 1px solid var(--accent-amber);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: top 0.2s ease;
+}
+
+.skip-to-content:focus {
+  top: 14px;
+}
+
 .section-inner {
   max-width: var(--container-max);
   width: 100%;

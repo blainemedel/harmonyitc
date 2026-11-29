@@ -132,6 +132,32 @@
   text-transform: lowercase;
 }
 
+/* Gene - Nov, 29, 2026: Illuminated h pure-vector header lockup styles */
+.brand-lockup {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.brand-lockup-svg {
+  display: block;
+  height: 29px;
+  width: auto;
+  overflow: visible;
+}
+
+.brand-i-dot {
+  transition: filter 0.28s var(--ease-out), transform 0.28s var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brand-logo:hover .brand-i-dot {
+  filter: drop-shadow(0 0 6px rgba(255, 132, 66, 0.72));
+  transform: scale(1.1);
+}
+
 .brand-subword {
   font-size: 0.52rem;
   font-weight: 700;
@@ -139,6 +165,13 @@
   color: var(--text-muted);
   margin-top: 0.24rem;
   text-transform: uppercase;
+}
+
+.brand-lockup .brand-subword {
+  font-size: 0.54rem;
+  letter-spacing: 0.26em;
+  margin-top: 0.14rem;
+  padding-left: 5px;
 }
 
 .header-right {
@@ -1022,6 +1055,8 @@
   transition: transform 0.25s var(--ease-out);
 }
 */
+/* Gene - Nov, 29, 2026: Upgraded giant footer wordmark to pure-vector Illuminated h SVG with frost gradient */
+/*
 .footer-giant-wordmark {
   font-family: var(--font-sans);
   font-weight: 800;
@@ -1045,4 +1080,23 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+*/
+.footer-giant-wordmark--svg {
+  width: min(100%, 960px);
+  height: auto;
+  margin: 0 auto;
+  padding: 0.5rem 0 0.45rem;
+  display: block;
+  transform: translateY(4%);
+  user-select: none;
+  will-change: transform;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.footer-giant-wordmark-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
 }

@@ -373,11 +373,19 @@ onBeforeUnmount(() => {
             </span>
           </h1>
           -->
+          <!-- Gene - Nov, 29, 2026: Added real .sr-only text node inside kinetic h1 for search crawlers and screen readers -->
+          <!--
           <h1
             ref="heroTitleRef"
             class="hero-editorial-title hero-editorial-title--kinetic"
             :aria-label="HOME_DATA.headlineLines.join(' ')"
           >
+          -->
+          <h1
+            ref="heroTitleRef"
+            class="hero-editorial-title hero-editorial-title--kinetic"
+          >
+            <span class="sr-only">{{ HOME_DATA.headlineLines.join(' ') }}</span>
             <span
               v-for="item in animatedHeadlineLines"
               :key="item.line"
@@ -476,23 +484,26 @@ onBeforeUnmount(() => {
             class="cap-row"
             :class="{ 'is-open': expandedCapId === cap.id }"
           >
-            <button
-              type="button"
-              class="cap-row-trigger"
-              :aria-expanded="String(expandedCapId === cap.id)"
-              :aria-controls="`cap-panel-${cap.id}`"
-              @click="toggleCapability(cap.id)"
-            >
-              <span class="cap-row-num">{{ cap.num }}</span>
-              <span class="cap-row-title">{{ cap.title }}</span>
-              <span class="cap-row-meta">
-                <span class="cap-row-tag">{{ cap.tag }}</span>
-                <span class="cap-row-plus" aria-hidden="true">
-                  <span class="cap-plus-h" />
-                  <span class="cap-plus-v" />
+            <!-- Gene - Nov, 29, 2026: Wrapped capability accordion button inside semantic h3 heading -->
+            <h3 class="cap-row-heading">
+              <button
+                type="button"
+                class="cap-row-trigger"
+                :aria-expanded="String(expandedCapId === cap.id)"
+                :aria-controls="`cap-panel-${cap.id}`"
+                @click="toggleCapability(cap.id)"
+              >
+                <span class="cap-row-num">{{ cap.num }}</span>
+                <span class="cap-row-title">{{ cap.title }}</span>
+                <span class="cap-row-meta">
+                  <span class="cap-row-tag">{{ cap.tag }}</span>
+                  <span class="cap-row-plus" aria-hidden="true">
+                    <span class="cap-plus-h" />
+                    <span class="cap-plus-v" />
+                  </span>
                 </span>
-              </span>
-            </button>
+              </button>
+            </h3>
 
             <div
               :id="`cap-panel-${cap.id}`"
@@ -556,6 +567,7 @@ onBeforeUnmount(() => {
               :aria-label="`Inspect ${project.title} case study`"
               @click="openCaseStudy(project, $event)"
             >
+              <!-- Gene - Nov, 29, 2026: Added async decoding for non-blocking featured project thumbnails -->
               <img
                 :src="PROJECT_THUMBNAILS[project.imageKey]"
                 :alt="project.alt"
@@ -563,6 +575,7 @@ onBeforeUnmount(() => {
                 :height="project.height"
                 class="bento-media-img"
                 loading="lazy"
+                decoding="async"
               />
               <span class="bento-inspect-chip" aria-hidden="true">Case Study &#8599;</span>
             </button>
