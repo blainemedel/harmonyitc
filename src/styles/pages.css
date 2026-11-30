@@ -2975,11 +2975,20 @@
 
 @media (max-width: 600px) {
   /* Gene - Nov, 29, 2026: Scale Illuminated h header lockup cleanly on narrow mobile viewports */
+  /*
   .brand-lockup-svg {
     height: 24px;
   }
   .brand-subword {
     display: none;
+  }
+  */
+  /* Gene - Nov, 30, 2026: Switch header from full harmony wordmark to compact 2-letter HC Signal mark on small devices (<= 600px) */
+  .brand-lockup-full {
+    display: none;
+  }
+  .brand-lockup-compact {
+    display: inline-flex;
   }
   .editorial-page-hero,
   .capabilities-section,

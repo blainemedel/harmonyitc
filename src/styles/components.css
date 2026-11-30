@@ -147,6 +147,27 @@
   overflow: visible;
 }
 
+/* Gene - Nov, 30, 2026: Responsive full/compact header lockup containers for 2-letter HC Signal on small devices */
+.brand-lockup-full {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.brand-lockup-compact {
+  display: none;
+  align-items: center;
+  line-height: 1;
+}
+
+.brand-compact-svg {
+  display: block;
+  height: 30px;
+  width: auto;
+  overflow: visible;
+}
+
 /* Gene - Nov, 29, 2026: Extended coral spark hover glow to both i-in-h and c-in-o dots and illuminated IT subword prefix */
 /*
 .brand-i-dot {
@@ -1047,6 +1068,21 @@
   padding-bottom: 2.5rem;
   font-size: 0.82rem;
   color: var(--text-muted);
+}
+
+/* Gene - Nov, 30, 2026: Compact 2-letter HC Signal colophon mark alignment in footer micro-row */
+.footer-brand-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.footer-micro-mark {
+  display: block;
+  height: 18px;
+  width: auto;
+  flex-shrink: 0;
+  opacity: 0.92;
 }
 
 .footer-micro-links {

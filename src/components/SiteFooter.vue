@@ -19,7 +19,12 @@ defineProps({
       <!-- Gene - Nov, 24, 2026: Added sleek architectural top hairline rule for footer continuity -->
       <div class="footer-top-rule" aria-hidden="true" />
       <div class="footer-micro-row">
-        <span>&copy; {{ SITE_META.copyrightYear }} {{ SITE_META.brandName }}. All rights reserved.</span>
+        <!-- Gene - Nov, 30, 2026: Added compact 2-letter HC Signal colophon mark beside footer copyright -->
+        <!-- <span>&copy; {{ SITE_META.copyrightYear }} {{ SITE_META.brandName }}. All rights reserved.</span> -->
+        <span class="footer-brand-copy">
+          <HarmonyLogoMark variant="icon" class="footer-micro-mark" aria-hidden="true" />
+          <span>&copy; {{ SITE_META.copyrightYear }} {{ SITE_META.brandName }}. All rights reserved.</span>
+        </span>
         <nav class="footer-micro-links" aria-label="Footer Navigation">
           <RouterLink v-for="item in NAV_ITEMS" :key="item.key" :to="item.to">
             {{ item.label }}

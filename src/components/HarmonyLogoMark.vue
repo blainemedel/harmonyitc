@@ -166,6 +166,8 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
   </span>
   -->
   <!-- Gene - Nov, 29, 2026: Moved orange t cross with dot onto h stem, restored clean white r, and restored open orange C with white dot in o -->
+  <!-- Gene - Nov, 30, 2026: Added responsive 2-letter HC Signal compact monogram for small devices (<= 600px) alongside full harmony header lockup -->
+  <!--
   <span v-if="variant === 'header'" class="brand-lockup">
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -212,6 +214,80 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
       </g>
     </svg>
     <span class="brand-subword">IT CONSULTANCY</span>
+  </span>
+  -->
+  <span v-if="variant === 'header'" class="brand-lockup">
+    <span class="brand-lockup-full">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 4 328 84"
+        class="brand-lockup-svg"
+        role="img"
+        aria-label="Harmony IT Consultancy"
+      >
+        <g
+          transform="translate(16, 12)"
+          fill="none"
+          stroke="#fdffff"
+          stroke-width="8"
+          stroke-linecap="butt"
+          stroke-linejoin="round"
+        >
+          <path d="M 4 42 A 14 14 0 0 1 32 42 V 60" />
+          <circle cx="60" cy="42" r="14" />
+          <path d="M 74 24 V 60" />
+          <path d="M 91 24 V 60" />
+          <path d="M 91 42 A 14 14 0 0 1 105 28 H 108" />
+          <path d="M 117 24 V 60" />
+          <path d="M 117 42 A 12.5 14 0 0 1 142 42 V 60" />
+          <path d="M 142 42 A 12.5 14 0 0 1 167 42 V 60" />
+          <circle cx="210" cy="42" r="4.2" fill="#fdffff" stroke="none" />
+          <path d="M 225 24 V 60" />
+          <path d="M 225 42 A 14 14 0 0 1 253 42 V 60" />
+          <path d="M 270 24 V 42 A 14 14 0 0 0 298 42" />
+          <path d="M 298 24 V 58 A 14 14 0 0 1 284 72 H 276" />
+        </g>
+        <g
+          transform="translate(16, 12)"
+          fill="none"
+          stroke="#ff8442"
+          stroke-width="8"
+          stroke-linecap="butt"
+          stroke-linejoin="round"
+          class="brand-itc-group"
+        >
+          <circle cx="4" cy="5" r="4.2" fill="#ff8442" stroke="none" />
+          <path d="M 4 13 V 60" />
+          <path d="M -4.5 20.5 H 12.5" stroke-width="6" />
+          <path d="M 206.24 32.45 A 14 14 0 1 0 206.24 51.55" />
+        </g>
+      </svg>
+      <span class="brand-subword">IT CONSULTANCY</span>
+    </span>
+    <span class="brand-lockup-compact">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="10 21 80 58"
+        class="brand-compact-svg"
+        role="img"
+        aria-label="Harmony ITC"
+      >
+        <rect x="33" y="24.5" width="9.5" height="51" fill="#fdffff" />
+        <rect x="21.5" y="45.5" width="12.5" height="9" fill="#fdffff" />
+        <g class="brand-itc-group">
+          <circle cx="17.75" cy="29.25" r="4.75" fill="#ff8442" />
+          <rect x="13" y="39.5" width="9.5" height="36" fill="#ff8442" />
+          <path
+            d="M 84.25 34.71 A 18.0 21.25 0 1 0 84.25 65.29"
+            fill="none"
+            stroke="#ff8442"
+            stroke-width="9.5"
+            stroke-linecap="butt"
+          />
+        </g>
+        <circle cx="82.5" cy="50" r="4.75" fill="#fdffff" />
+      </svg>
+    </span>
   </span>
 
   <!-- Footer giant illuminated harmony wordmark (preserves .footer-giant-wordmark for parallax) -->
@@ -374,7 +450,8 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
     </svg>
   </div>
 
-  <!-- Standalone Illuminated h monogram -->
+  <!-- Gene - Nov, 30, 2026: Replaced standalone ih monogram with 2-letter HC Signal vector mark -->
+  <!--
   <svg
     v-else
     xmlns="http://www.w3.org/2000/svg"
@@ -386,5 +463,29 @@ const dotFilterId = computed(() => `harmony-dot-glow-${uid}`);
     <path d="M 28 65 A 22 22 0 0 1 72 65 V 88" fill="none" stroke="#b4d0e9" stroke-width="13" stroke-linecap="butt" />
     <path d="M 28 31 V 88" fill="none" stroke="#fdffff" stroke-width="13" stroke-linecap="butt" />
     <circle cx="28" cy="17.5" r="6.8" fill="#ff8442" />
+  </svg>
+  -->
+  <svg
+    v-else
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="10 21 80 58"
+    class="brand-icon-svg"
+    role="img"
+    aria-label="Harmony ITC Mark"
+  >
+    <rect x="33" y="24.5" width="9.5" height="51" fill="#fdffff" />
+    <rect x="21.5" y="45.5" width="12.5" height="9" fill="#fdffff" />
+    <g class="brand-itc-group">
+      <circle cx="17.75" cy="29.25" r="4.75" fill="#ff8442" />
+      <rect x="13" y="39.5" width="9.5" height="36" fill="#ff8442" />
+      <path
+        d="M 84.25 34.71 A 18.0 21.25 0 1 0 84.25 65.29"
+        fill="none"
+        stroke="#ff8442"
+        stroke-width="9.5"
+        stroke-linecap="butt"
+      />
+    </g>
+    <circle cx="82.5" cy="50" r="4.75" fill="#fdffff" />
   </svg>
 </template>
