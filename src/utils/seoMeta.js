@@ -42,8 +42,13 @@ export const ROUTE_SEO_CONFIG = {
     description:
       'Explore live SwitchFiber web platforms by Harmony IT Consultancy: Admin Network Management, Rizal Subscriber & Billing Portal, and Field Technician Mobile App.',
     */
+    // Gene - Dec, 19, 2026: mention Switch Fiber Tech iOS release in projects meta description
+    /*
     description:
       'Explore live SwitchFiber platforms by Harmony IT Consultancy: Admin Network Console, Rizal Subscriber & Billing Portal, and Field Technician App.',
+    */
+    description:
+      'Explore live SwitchFiber platforms by Harmony IT Consultancy: Admin Console, Rizal Subscriber Portal, and Switch Fiber Tech iOS App.',
     robots: INDEXABLE_ROBOTS,
     indexable: true,
     ogType: 'website'
@@ -244,6 +249,8 @@ export function buildRouteJsonLd(routeName = 'home', routePath) {
       });
     }
   } else if (meta.routeName === 'projects') {
+    // Gene - Dec, 19, 2026: expose iOS downloadUrl and put iOS first now that App Store build is live
+    /*
     const projectEntities = PROJECTS_DATA.projects.map((p) => ({
       '@type': 'SoftwareApplication',
       '@id': `${meta.canonicalUrl}#${p.id}`,
@@ -255,6 +262,20 @@ export function buildRouteJsonLd(routeName = 'home', routePath) {
         p.platform === 'mobile' ? 'Android, iOS' : 'Web Browser',
       creator: { '@id': `${SITE_META.domain}/#organization` },
       ...(p.liveUrl ? { url: p.liveUrl } : {})
+    }));
+    */
+    const projectEntities = PROJECTS_DATA.projects.map((p) => ({
+      '@type': 'SoftwareApplication',
+      '@id': `${meta.canonicalUrl}#${p.id}`,
+      name: p.title,
+      description: p.desc,
+      applicationCategory:
+        p.platform === 'mobile' ? 'BusinessApplication' : 'WebApplication',
+      operatingSystem:
+        p.platform === 'mobile' ? 'iOS, Android' : 'Web Browser',
+      creator: { '@id': `${SITE_META.domain}/#organization` },
+      ...(p.liveUrl ? { url: p.liveUrl } : {}),
+      ...(p.platform === 'mobile' && p.liveUrl ? { downloadUrl: p.liveUrl } : {})
     }));
 
     graph.push({

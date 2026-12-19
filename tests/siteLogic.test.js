@@ -112,6 +112,19 @@ describe('HarmonyITC site configuration', () => {
       assert.ok(Number.isInteger(project.width) && project.width > 0);
       assert.ok(Number.isInteger(project.height) && project.height > 0);
     }
+    // Gene - Dec, 19, 2026: verify latest SwitchFiber live URLs, host text, and iOS screenshot size
+    const byId = Object.fromEntries(PROJECTS_DATA.projects.map((p) => [p.id, p]));
+    assert.equal(byId['switchfiber-admin'].liveUrl, 'https://admin.switchfiber.ph/');
+    assert.equal(byId['switchfiber-admin'].caseStudy.liveHostText, 'admin.switchfiber.ph');
+    assert.equal(byId['switchfiber-subscriber'].liveUrl, 'https://staging.switchfiber.ph/');
+    assert.equal(byId['switchfiber-subscriber'].caseStudy.liveHostText, 'staging.switchfiber.ph');
+    assert.equal(
+      byId['switchfiber-mobile'].liveUrl,
+      'https://apps.apple.com/ph/app/switch-fiber-tech/id6820303227'
+    );
+    assert.equal(byId['switchfiber-mobile'].liveActionLabel, 'App Store');
+    assert.equal(byId['switchfiber-mobile'].width, 460);
+    assert.equal(byId['switchfiber-mobile'].height, 1000);
   });
 });
 
@@ -350,8 +363,13 @@ describe('contactInquiry validation, escaping, mail options, and query parsing',
       PROJECTS_DATA.projects
     );
     assert.deepEqual(prefilled.priorities, ['mobile']);
+    // Gene - Dec, 19, 2026: match renamed Switch Fiber Tech title
+    /*
     assert.equal(prefilled.referencedProjectTitle, 'Switch Fiber — Field Technician Terminal');
     assert.match(prefilled.starterMessage, /Switch Fiber — Field Technician Terminal/);
+    */
+    assert.equal(prefilled.referencedProjectTitle, 'Switch Fiber Tech — Field Operations App');
+    assert.match(prefilled.starterMessage, /Switch Fiber Tech — Field Operations App/);
 
     const fallback = parseContactQuery(
       { focus: 'invalid', project: 'missing-id' },
@@ -467,6 +485,15 @@ describe('SEO metadata, structured data & prerender HTML', () => {
     assert.ok(projectsLd['@graph'].some((n) => n['@type'] === 'CollectionPage'));
     const itemList = projectsLd['@graph'].find((n) => n['@type'] === 'ItemList');
     assert.ok(itemList && itemList.itemListElement.length === 3);
+    // Gene - Dec, 19, 2026: verify SoftwareApplication url on all items and downloadUrl on iOS app
+    for (const entry of itemList.itemListElement) {
+      assert.ok(entry.item.url, `${entry.item['@id']} missing url`);
+    }
+    const mobileLd = itemList.itemListElement.find((e) => e.item['@id'].endsWith('#switchfiber-mobile'));
+    assert.equal(
+      mobileLd?.item.downloadUrl,
+      'https://apps.apple.com/ph/app/switch-fiber-tech/id6820303227'
+    );
 
     const contactLd = buildRouteJsonLd('contact', '/contact');
     const contactPage = contactLd['@graph'].find((n) => n['@type'] === 'ContactPage');

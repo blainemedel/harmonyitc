@@ -6,9 +6,15 @@ Company website and client showcase for **Harmony IT Consultancy**, built with *
 
 | Path | View | Description |
 | :--- | :--- | :--- |
+<!-- Gene - Dec, 19, 2026: update routes summary to match current Home and Projects views -->
+<!--
 | `/` | `HomeView` | Hero with Pitch Focus Switcher + `HarmonyMotionStage` kinetic showcase, 4 Core Pillars, Comparison Matrix, and unified closing CTA |
 | `/about` | `AboutView` | Founding Team showcase (Paulo, Gene, Bry), 4-step working process, and unified bottom CTA |
 | `/projects` | `ProjectsView` | Platform-filtered SwitchFiber portfolio (`Web Portals`, `Admin Console`, `Mobile App`), deep-link support (`?case=<id>`), and Case Study modal with screenshot zoom + prefilled Contact CTA |
+-->
+| `/` | `HomeView` | Editorial hero with `HeroWaveField`, `HeroParticleOrb`, kinetic marquee, Capabilities accordion, SwitchFiber work bento, and unified closing CTA |
+| `/about` | `AboutView` | Founding Team showcase (Paulo, Gene, Bry), 4-step working process, and unified bottom CTA |
+| `/projects` | `ProjectsView` | Alternating SwitchFiber editorial showcase with latest links (`admin.switchfiber.ph`, `staging.switchfiber.ph`, iOS App Store for Switch Fiber Tech), deep-link support (`?case=<id>`), and Case Study modal with screenshot zoom + prefilled Contact CTA |
 | `/contact` | `ContactView` | Unified 2-column Contact Hub with validated Inquiry Form (`/api/contact`), graceful email fallback, and Direct Info sidebar |
 
 ## Minimal Text Toggle
@@ -26,15 +32,25 @@ All copy, links, founder profiles, project case studies, and display flags live 
 │   └── contact.js              # Vercel Node Function (Resend email delivery + Custom Metrics)
 │   │   └── contactInquiry.js   # Form validation, HTML escaping, Resend payload builder, query parsing
 -->
+<!-- Gene - Dec, 19, 2026: list current SEO prerender script, public metadata files, utilities, and logo component -->
+<!-- Previous lines:
+├── public/                     # Static root files (favicons, OG logo, robots.txt, sitemap.xml)
+│   ├── utils/
+│   │   ├── briefBuilder.js     # Brief formatting, fallback mailto builder, and platform filtering
+│   │   └── contactInquiry.js   # Form validation, HTML escaping, Nodemailer options builder, query parsing
+│   ├── components/             # AmbientBackdrop, SiteHeader, SiteFooter, HarmonyMotionStage, PillarArtwork, UnifiedCtaStrip, CaseStudyModal, BackToTop
+-->
 ```text
 harmonyitc/
 ├── api/
 │   └── contact.js              # Vercel Node Function (Gmail SMTP via Nodemailer + Custom Metrics)
+├── scripts/
+│   └── prerender-seo.mjs       # Post-build static HTML SEO prerenderer (meta, canonical, JSON-LD)
 ├── index.html                  # Vite SPA entry point (SEO, Open Graph, favicons, Plus Jakarta Sans)
 ├── package.json                # Vue 3, Vue Router 4, nodemailer, @vercel/functions, Vite scripts
 ├── vite.config.js              # Vite configuration (@ alias -> src/)
 ├── vercel.json                 # Legacy .html -> clean route 301 redirects, SPA rewrite (excluding /api/), headers
-├── public/                     # Static root files (favicons, OG logo, robots.txt, sitemap.xml)
+├── public/                     # Static root files (favicons, OG logo, llms.txt, site.webmanifest, robots.txt, sitemap.xml)
 ├── src/
 │   ├── main.js                 # App mount + modular CSS imports
 │   ├── App.vue                 # Root shell (scroll progress bar, backdrop, header, route transition, footer, BackToTop, toast)
@@ -44,9 +60,11 @@ harmonyitc/
 │   │   └── mediaAssets.js      # Vite-bundled image imports
 │   ├── utils/
 │   │   ├── briefBuilder.js     # Brief formatting, fallback mailto builder, and platform filtering
-│   │   └── contactInquiry.js   # Form validation, HTML escaping, Nodemailer options builder, query parsing
+│   │   ├── contactInquiry.js   # Form validation, HTML escaping, Nodemailer options builder, query parsing
+│   │   ├── particleOrbGeometry.js # 3D orb particle layout and geodesic shell helpers
+│   │   └── seoMeta.js          # Shared route SEO metadata, JSON-LD builders, and prerender HTML
 │   ├── composables/            # Clipboard toast, scroll lock, scroll-reveal/parallax, 3D tilt
-│   ├── components/             # AmbientBackdrop, SiteHeader, SiteFooter, HarmonyMotionStage, PillarArtwork, UnifiedCtaStrip, CaseStudyModal, BackToTop
+│   ├── components/             # AmbientBackdrop, SiteHeader, SiteFooter, HarmonyLogoMark, HeroWaveField, HeroParticleOrb, HarmonyMotionStage, PillarArtwork, UnifiedCtaStrip, CaseStudyModal, BackToTop
 │   ├── views/                  # HomeView, AboutView, ProjectsView, ContactView, NotFoundView
 │   └── styles/                 # Modular CSS (tokens, base, components, pages, motion)
 └── tests/siteLogic.test.js     # Node built-in unit tests for content config, inquiry validation, and filters

@@ -59,8 +59,13 @@ export const HERO_PILLARS = [
       thumbModifier: 'preview-shot--admin',
       badge: 'Operations Console',
       title: 'SwitchFiber Admin',
+      // Gene - Dec, 19, 2026: update admin preview copy for current ISP modules
+      /*
       metricVal: '4 Core Modules',
       metricSub: 'Subscribers · Plans · Jobs · Fiber'
+      */
+      metricVal: 'Full ISP Ops',
+      metricSub: 'Billing · GIS Plant · Inventory · Dispatch'
     }
   },
   {
@@ -110,6 +115,8 @@ export const HERO_PILLARS = [
     preview: {
       projectId: 'switchfiber-mobile',
       imageKey: 'switchfiber-mobile',
+      // Gene - Dec, 19, 2026: match new iOS App Store Plant map screenshot and release status
+      /*
       width: 380,
       height: 787,
       thumbModifier: 'preview-shot--mobile',
@@ -117,6 +124,14 @@ export const HERO_PILLARS = [
       title: 'Field Technician Terminal',
       metricVal: 'Direct Sync',
       metricSub: 'Assigned Work Orders On-Site'
+      */
+      width: 460,
+      height: 1000,
+      thumbModifier: 'preview-shot--mobile',
+      badge: 'iOS App Store · Field App',
+      title: 'Switch Fiber Tech',
+      metricVal: 'Live on iOS',
+      metricSub: 'Offline PowerSync Field App'
     }
   },
   {
@@ -143,8 +158,11 @@ export const HERO_PILLARS = [
       thumbModifier: 'preview-shot--web',
       badge: 'Online Signup & Billing',
       title: 'SwitchFiber Digital Pay',
+      // Gene - Dec, 19, 2026: reflect updated max speed of 1 Gbps
+      // metricVal: 'From ₱699/mo',
+      // metricSub: 'Online Apply & Bill Payment'
       metricVal: 'From ₱699/mo',
-      metricSub: 'Online Apply & Bill Payment'
+      metricSub: 'Up to 1 Gbps · Online Apply & Pay'
     }
   }
 ];
@@ -799,6 +817,8 @@ export const PROJECTS_DATA = {
     { id: 'admin', label: 'Admin Console' },
     { id: 'mobile', label: 'Mobile App' }
   ],
+  // Gene - Dec, 19, 2026: update SwitchFiber links, iOS App Store release, specs, and mobile screenshot dimensions
+  /*
   projects: [
     {
       id: 'switchfiber-admin',
@@ -912,6 +932,123 @@ export const PROJECTS_DATA = {
         liveHostText: null,
         tech: 'Cross-Platform Mobile App, Authenticated Field Terminal, SwitchFiber Operations REST API',
         techStack: ['Cross-Platform Mobile', 'Authenticated Field Terminal', 'SwitchFiber REST API']
+      }
+    }
+  ],
+  */
+  projects: [
+    {
+      id: 'switchfiber-admin',
+      indexNum: '01',
+      platform: 'admin',
+      primaryPriority: 'operations',
+      categories: ['problem', 'operations'],
+      imageKey: 'switchfiber-admin',
+      thumbModifier: 'project-thumb--admin',
+      width: 1024,
+      height: 640,
+      alt: 'SwitchFiber Admin distributed fiber network management portal login screen',
+      subtitle: 'Operations Console',
+      categoryLabel: 'Operations System',
+      title: 'SwitchFiber Admin — Network Management',
+      shortDesc:
+        'Operations console for subscriber lifecycles, billing, work clocks, warehouse inventory, live GPS, and fiber plant GIS.',
+      desc: 'Operations console built for Switch Fiber Network Operations, uniting subscriber records, applications, job and service orders, billing and SOA exports, warehouse and van inventory, live technician GPS tracking, and LCP/NAP fiber plant GIS under 18-role access control.',
+      metrics: [
+        { value: '23,144+ Ports', label: '1,571+ NAPs & 240+ LCPs Mapped' },
+        { value: '18 RBAC Roles', label: 'Billing, Dispatch, GPS & Inventory' }
+      ],
+      tagPill: 'Admin Portal',
+      liveUrl: 'https://admin.switchfiber.ph/',
+      liveActionLabel: 'Open Portal',
+      caseStudy: {
+        eyebrow: 'OPERATIONS SYSTEM',
+        title: 'SwitchFiber Admin — Network Management',
+        desc: 'An operations console built for Switch Fiber Network Operations to run day-to-day ISP workflows from one workspace.',
+        challenge:
+          'Running a regional fiber network means keeping subscriber applications, technician dispatches, work clocks, billing, warehouse stock, and plant ports in sync without bouncing between disconnected spreadsheets.',
+        solution:
+          'We built the SwitchFiber Admin console to manage the full ISP lifecycle in one Vue 3 web app: subscriber applications, job and service orders with work-clock locks, invoicing and printable SOAs, clustered LCP/NAP geospatial maps (240+ LCPs, 1,571+ NAPs, 23,144+ ports), warehouse and field van inventory with Materials Transfer Forms, live technician GPS tracking, SMS configuration, and 18-role RBAC permissions.',
+        capabilitiesSummary: 'Billing, Dispatch, Inventory, Live GPS & Plant GIS · 18-Role RBAC',
+        liveHostText: 'admin.switchfiber.ph',
+        tech: 'Vue 3, Vite, PrimeVue 4, Pinia, Leaflet GIS, Apache ECharts, REST API',
+        techStack: ['Vue 3', 'Vite', 'PrimeVue 4', 'Leaflet GIS', 'Apache ECharts', 'REST API']
+      }
+    },
+    {
+      id: 'switchfiber-subscriber',
+      indexNum: '02',
+      platform: 'web',
+      primaryPriority: 'web',
+      categories: ['problem', 'promo', 'operations', 'income'],
+      imageKey: 'switchfiber-subscriber',
+      thumbModifier: 'project-thumb--frame',
+      width: 1024,
+      height: 640,
+      alt: 'SwitchFiber Public and Subscriber Website featuring Rizal Fiber Grid serviceability check and fiber plans',
+      subtitle: 'Public Web & Billing',
+      categoryLabel: 'Web Platform · Digital Portal',
+      title: 'SwitchFiber Public & Subscriber Portal',
+      shortDesc:
+        'Public website, Rizal Fiber Grid availability map, 5-step online signup, application tracker, and billing guide across 9 municipalities.',
+      desc: 'Public website and subscriber portal for SwitchFiber across Binangonan and Rizal, letting visitors check barangay fiber availability, compare 7 residential and business FTTH plans from ₱699/mo up to 1 Gbps, apply online in 5 steps, track application status, and pay bills digitally.',
+      metrics: [
+        { value: 'From ₱699/mo', label: 'Up to 1 Gbps · 0 Data Cap' },
+        { value: '9 Municipalities', label: 'Rizal Fiber Grid & 5-Step Signup' }
+      ],
+      tagPill: 'Public & Subscriber Web',
+      liveUrl: 'https://staging.switchfiber.ph/',
+      liveActionLabel: 'Visit Site',
+      caseStudy: {
+        eyebrow: 'WEB PLATFORM · DIGITAL PORTAL',
+        title: 'SwitchFiber Public & Subscriber Portal',
+        desc: 'The public website and subscriber portal serving homes and businesses across Binangonan and neighboring towns in Rizal.',
+        challenge:
+          'Future subscribers needed a quick way to check barangay fiber availability, compare residential and business plan pricing up front, apply online without visiting a branch, track installation status, and pay bills from their phone.',
+        solution:
+          'We built a responsive Vue 3 public website and subscriber portal featuring the Rizal Fiber Grid GIS coverage checker, 7 residential and business FTTH tiers (SwitchLite 90 Mbps ₱699, SwitchConnect 120 Mbps ₱799, SwitchNet 150 Mbps ₱999, and Biz plans from 220 Mbps up to 1 Gbps with 0 data cap), a 5-step online application wizard with map pinning and e-signature, privacy-masked application status tracking, router setup guides, and digital bill pay through pay.switchfiber.ph (GCash / QR Ph, Maya, WeChat Pay, Visa/Mastercard).',
+        capabilitiesSummary: '9 Rizal Municipalities · 7 Plans from ₱699/mo up to 1 Gbps',
+        liveHostText: 'staging.switchfiber.ph',
+        tech: 'Vue 3, Vite, Pinia, Tailwind CSS, Leaflet GIS, Digital Payments (pay.switchfiber.ph)',
+        techStack: ['Vue 3', 'Tailwind CSS', 'Leaflet GIS', 'Digital Payments (pay.switchfiber.ph)']
+      }
+    },
+    {
+      id: 'switchfiber-mobile',
+      indexNum: '03',
+      platform: 'mobile',
+      primaryPriority: 'mobile',
+      categories: ['problem', 'operations'],
+      imageKey: 'switchfiber-mobile',
+      thumbModifier: 'project-thumb--mobile',
+      width: 460,
+      height: 1000,
+      alt: 'Switch Fiber Tech iOS app Plant screen showing clustered LCP and NAP fiber distribution sites across Binangonan',
+      subtitle: 'iOS App Store · Field App',
+      categoryLabel: 'Mobile Field App · iOS',
+      title: 'Switch Fiber Tech — Field Operations App',
+      shortDesc:
+        'Offline-first Flutter field app live on the iOS App Store, keeping technicians synced on work orders, plant maps, and van stock.',
+      desc: 'Offline-first Flutter mobile app for Switch Fiber installation and repair crews, now live on the Apple App Store for iOS (v1.0.4) with Android in closed testing. Powered by PowerSync and local SQLite for zero-signal field reliability.',
+      metrics: [
+        { value: 'Live on iOS', label: 'Apple App Store (PH) · v1.0.4' },
+        { value: 'Offline-First', label: 'PowerSync SQLite · Android Testing' }
+      ],
+      tagPill: 'iOS App Store · Mobile App',
+      liveUrl: 'https://apps.apple.com/ph/app/switch-fiber-tech/id6820303227',
+      liveActionLabel: 'App Store',
+      caseStudy: {
+        eyebrow: 'MOBILE FIELD APP · LIVE ON iOS',
+        title: 'Switch Fiber Tech — Field Operations App',
+        desc: 'The official offline-first field operations app for Switch Fiber installation and repair crews, live on the Philippines Apple App Store (v1.0.4) with Android in Google Play closed testing.',
+        challenge:
+          'Field crews working inside subdivisions, stairwells, and remote areas often lose cellular signal right when they need work orders, port availability, optical thresholds, or completion forms.',
+        solution:
+          'We built Switch Fiber Tech (SF Tech) in Flutter with PowerSync bidirectional SQLite replication so crews stay productive online or offline. It covers Today and Repairs queues with Start/Finish work clocks, 5-step completion reports with optical dBm checks, barcode/QR serial scanning, geo-tagged photo proofs and e-signatures, clustered LCP/NAP plant maps with turn-by-turn navigation, van stock and Materials Transfer Form sign-offs, technician GPS tracking, and a built-in GPON fiber toolkit.',
+        capabilitiesSummary: 'Live on Apple App Store (iOS PH, v1.0.4) · Android Closed Testing · Offline PowerSync',
+        liveHostText: 'apps.apple.com/ph/app/switch-fiber-tech/id6820303227',
+        tech: 'Flutter, Dart, PowerSync, SQLite, Flutter Map, Mobile Barcode Scanner, REST API',
+        techStack: ['Flutter & Dart', 'PowerSync SQLite', 'Offline Maps & GPS', 'iOS App Store (v1.0.4)', 'SwitchFiber REST API']
       }
     }
   ],
