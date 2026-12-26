@@ -11,6 +11,7 @@ import {
   HOME_DATA,
   ABOUT_DATA,
   PROJECTS_DATA,
+  SWITCHFIBER_ECOSYSTEM,
   CONTACT_DATA
 } from '../src/data/siteContent.js';
 import {
@@ -33,20 +34,35 @@ import {
   escapeHtml,
   validateInquiryPayload,
   buildContactMailOptions,
-  parseContactQuery
+  parseContactQuery,
+  generateInquiryReferenceId,
+  createSlidingWindowRateLimiter
 } from '../src/utils/contactInquiry.js';
-import { POST as contactPostHandler } from '../api/contact.js';
+import {
+  POST as contactPostHandler,
+  GET as contactGetHandler,
+  OPTIONS as contactOptionsHandler,
+  resetContactRateLimiter
+} from '../api/contact.js';
 // Gene - Nov, 24, 2026: Imported particleOrbGeometry helpers for HeroParticleOrb unit tests
 import {
   computeOrbLayout,
   createOrbParticles,
-  buildShellEdges
+  buildShellEdges,
+  getOrbMode,
+  stepOrbInertia
 } from '../src/utils/particleOrbGeometry.js';
+// Gene - Dec, 26, 2026: import command palette helpers for Cmd+K catalog & filter tests
+import {
+  buildCommandPaletteItems,
+  filterPaletteItems
+} from '../src/utils/commandPalette.js';
 // Gene - Nov, 29, 2026: Imported seoMeta helpers for SEO metadata, Schema.org JSON-LD, and prerender HTML tests
 import {
   INDEXABLE_ROBOTS,
   NOINDEX_ROBOTS,
   ROUTE_SEO_CONFIG,
+  PROJECT_SEO_CONFIG,
   getRouteSeoMeta,
   buildRouteJsonLd,
   buildPrerenderAppHtml,
@@ -513,6 +529,214 @@ describe('SEO metadata, structured data & prerender HTML', () => {
       const html = buildPrerenderAppHtml(routeName);
       assert.ok(html.includes('<h1>') && html.includes('</h1>'), `${routeName} missing <h1>`);
       assert.ok(html.includes('<main id="main-content"'), `${routeName} missing main landmark`);
+    }
+  });
+});
+
+// Gene - Dec, 26, 2026: add tests for SwitchFiber ecosystem, /projects/:slug SEO, orb inertia, Cmd+K palette, and /api/contact hardening
+describe('Flagship upgrades: ecosystem, case studies, palette, orb inertia & API hardening', () => {
+  it('defines connected SwitchFiber ecosystem nodes, 4 lifecycle stages, and case study modules', () => {
+    assert.equal(SWITCHFIBER_ECOSYSTEM.nodes.length, 3);
+    assert.equal(SWITCHFIBER_ECOSYSTEM.lifecycle.length, 4);
+
+    const projectIds = new Set(PROJECTS_DATA.projects.map((p) => p.id));
+    for (const node of SWITCHFIBER_ECOSYSTEM.nodes) {
+      assert.ok(projectIds.has(node.id), `Unknown ecosystem node ${node.id}`);
+      assert.ok(node.step && node.label && node.stat && node.handoff);
+    }
+    for (const stage of SWITCHFIBER_ECOSYSTEM.lifecycle) {
+      assert.ok(projectIds.has(stage.nodeId), `Unknown lifecycle nodeId ${stage.nodeId}`);
+      assert.ok(stage.num && stage.title && stage.detail);
+    }
+    for (const project of PROJECTS_DATA.projects) {
+      assert.ok(project.caseStudy.ecosystemRole);
+      assert.ok(project.caseStudy.architectureNote);
+      assert.ok(Array.isArray(project.caseStudy.modules) && project.caseStudy.modules.length >= 3);
+    }
+  });
+
+  it('builds unique SERP metadata, 3-level breadcrumbs, and prerender HTML for all /projects/:slug routes', () => {
+    const seenTitles = new Set();
+    for (const project of PROJECTS_DATA.projects) {
+      assert.ok(PROJECT_SEO_CONFIG[project.id], `Missing PROJECT_SEO_CONFIG for ${project.id}`);
+      const meta = getRouteSeoMeta('project-detail', `/projects/${project.id}`, { slug: project.id });
+      assert.equal(meta.indexable, true);
+      assert.equal(meta.ogType, 'article');
+      assert.equal(meta.canonicalUrl, `https://harmonyitc.dev/projects/${project.id}`);
+      assert.ok(meta.title.length <= 60, `${project.id} title too long (${meta.title.length})`);
+      assert.ok(meta.description.length <= 160, `${project.id} desc too long (${meta.description.length})`);
+      assert.equal(seenTitles.has(meta.title), false);
+      seenTitles.add(meta.title);
+
+      const ld = buildRouteJsonLd('project-detail', `/projects/${project.id}`, { slug: project.id });
+      const crumbs = ld['@graph'].find((n) => n['@type'] === 'BreadcrumbList');
+      assert.equal(crumbs?.itemListElement?.length, 3);
+      assert.ok(ld['@graph'].some((n) => n['@type'] === 'SoftwareApplication'));
+
+      const html = buildPrerenderAppHtml('project-detail', { slug: project.id });
+      assert.ok(html.includes('<h1>') && html.includes(escapeHtml(project.caseStudy.modules[0].title)));
+    }
+
+    const unknownMeta = getRouteSeoMeta('project-detail', '/projects/does-not-exist', {
+      slug: 'does-not-exist'
+    });
+    assert.equal(unknownMeta.indexable, false);
+    assert.equal(unknownMeta.robots, NOINDEX_ROBOTS);
+    assert.equal(unknownMeta.canonicalUrl, null);
+    assert.equal(buildRouteJsonLd('project-detail', '/projects/does-not-exist', { slug: 'does-not-exist' }), null);
+  });
+
+  it('builds and filters Cmd+K command palette entries across routes, projects, founders, and actions', () => {
+    const liveItems = buildCommandPaletteItems({ motionPaused: false });
+    const pausedItems = buildCommandPaletteItems({ motionPaused: true });
+    assert.ok(liveItems.some((i) => i.title === 'Pause Ambient Motion'));
+    assert.ok(pausedItems.some((i) => i.title === 'Resume Ambient Motion'));
+
+    const iosHits = filterPaletteItems(liveItems, 'powersync ios');
+    assert.equal(iosHits.length, 1);
+    assert.equal(iosHits[0].to, '/projects/switchfiber-mobile');
+
+    const geneHits = filterPaletteItems(liveItems, 'gene frontend');
+    assert.equal(geneHits[0].to, '/about#gene');
+
+    const copyHits = filterPaletteItems(liveItems, 'copy email');
+    assert.equal(copyHits[0].action, 'copy-email');
+  });
+
+  it('decays 3D orb drag inertia and clamps vertical pitch cleanly', () => {
+    assert.equal(getOrbMode('mobile').id, 'mobile');
+    assert.equal(getOrbMode('unknown-mode').id, 'default');
+
+    const next = stepOrbInertia({ yaw: 0.2, pitch: 1.08, vx: 2.0, vy: 5.0 }, 0.016);
+    assert.ok(next.yaw > 0.2);
+    assert.ok(next.pitch <= 1.1);
+    assert.ok(next.vx < 2.0 && next.vx > 0);
+  });
+
+  it('validates timeline/type, bot-speed trap, ref IDs, sliding-window rate limits, and API guards', async () => {
+    const timelineIds = CONTACT_DATA.briefBuilder.timelines.map((t) => t.id);
+    const typeIds = CONTACT_DATA.briefBuilder.projectTypes.map((t) => t.id);
+
+    const nowMs = 1_750_000_000_000;
+    const tooFast = validateInquiryPayload(
+      {
+        name: 'Fast Bot',
+        email: 'bot@example.com',
+        message: 'Instant automated submission.',
+        formStartedAt: nowMs - 300
+      },
+      validPriorityIds,
+      { validTimelineIds: timelineIds, validProjectTypeIds: typeIds, now: nowMs }
+    );
+    assert.equal(tooFast.isSpam, true);
+
+    const human = validateInquiryPayload(
+      {
+        name: 'Alex Rivera',
+        email: 'alex@example.com',
+        company: 'Acme Ops',
+        message: 'Looking for a custom operations dashboard and field app.',
+        priorities: ['operations', 'mobile'],
+        timeline: 'quarter',
+        projectType: 'new-build',
+        formStartedAt: nowMs - 8000
+      },
+      validPriorityIds,
+      { validTimelineIds: timelineIds, validProjectTypeIds: typeIds, now: nowMs }
+    );
+    assert.equal(human.ok, true);
+    assert.equal(human.isSpam, false);
+    assert.equal(human.data.timeline, 'quarter');
+    assert.equal(human.data.projectType, 'new-build');
+
+    const refId = generateInquiryReferenceId(new Date('2026-12-26T00:00:00Z'), 'AB12');
+    assert.equal(refId, 'HITC-20261226-AB12');
+
+    const mail = buildContactMailOptions({
+      data: human.data,
+      priorityList: priorities,
+      timelineList: CONTACT_DATA.briefBuilder.timelines,
+      projectTypeList: CONTACT_DATA.briefBuilder.projectTypes,
+      referenceId: refId,
+      fromEmail: 'HarmonyITC Website <sender@example.com>',
+      toEmail: SITE_META.email
+    });
+    assert.match(mail.subject, /\[HITC-20261226-AB12\]/);
+    assert.match(mail.text, /Project Type: New System/);
+    assert.match(mail.text, /Timeline: 1–3 months/);
+    assert.match(mail.html, /HITC-20261226-AB12/);
+
+    const limiter = createSlidingWindowRateLimiter({ maxRequests: 2, windowMs: 1000 });
+    assert.equal(limiter.check('1.2.3.4', 100).allowed, true);
+    assert.equal(limiter.check('1.2.3.4', 200).allowed, true);
+    const blocked = limiter.check('1.2.3.4', 300);
+    assert.equal(blocked.allowed, false);
+    assert.ok(blocked.retryAfterSec >= 1);
+    assert.equal(limiter.check('1.2.3.4', 1500).allowed, true);
+
+    const getRes = contactGetHandler();
+    assert.equal(getRes.status, 405);
+    assert.equal(getRes.headers.get('cache-control'), 'no-store');
+    assert.equal(contactOptionsHandler().status, 204);
+
+    const wrongTypeRes = await contactPostHandler(
+      new Request('https://example.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: 'hello'
+      })
+    );
+    assert.equal(wrongTypeRes.status, 415);
+
+    const hugeRes = await contactPostHandler(
+      new Request('https://example.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'x'.repeat(35000) })
+      })
+    );
+    assert.equal(hugeRes.status, 413);
+
+    // Rate limit test on /api/contact using isolated client IP
+    resetContactRateLimiter();
+    const prevUser = process.env.GMAIL_USER;
+    const prevPass = process.env.GMAIL_APP_PASSWORD;
+    delete process.env.GMAIL_USER;
+    delete process.env.GMAIL_APP_PASSWORD;
+    try {
+      for (let i = 0; i < 5; i++) {
+        const res = await contactPostHandler(
+          new Request('https://example.com/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.55' },
+            body: JSON.stringify({
+              name: 'Alex Rivera',
+              email: 'alex@example.com',
+              message: 'Checking rate limit window behavior cleanly.'
+            })
+          })
+        );
+        assert.equal(res.status, 503);
+      }
+      const sixthRes = await contactPostHandler(
+        new Request('https://example.com/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '203.0.113.55' },
+          body: JSON.stringify({
+            name: 'Alex Rivera',
+            email: 'alex@example.com',
+            message: 'Checking rate limit window behavior cleanly.'
+          })
+        })
+      );
+      assert.equal(sixthRes.status, 429);
+      assert.ok(Number(sixthRes.headers.get('retry-after')) >= 1);
+    } finally {
+      resetContactRateLimiter();
+      if (prevUser === undefined) delete process.env.GMAIL_USER;
+      else process.env.GMAIL_USER = prevUser;
+      if (prevPass === undefined) delete process.env.GMAIL_APP_PASSWORD;
+      else process.env.GMAIL_APP_PASSWORD = prevPass;
     }
   });
 });

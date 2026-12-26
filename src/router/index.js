@@ -24,6 +24,13 @@ const routes = [
     component: () => import('@/views/ProjectsView.vue'),
     meta: getRouteSeoMeta('projects', '/projects')
   },
+  // Gene - Dec, 26, 2026: add dedicated /projects/:slug route for shareable case studies
+  {
+    path: '/projects/:slug',
+    name: 'project-detail',
+    component: () => import('@/views/ProjectDetailView.vue'),
+    meta: getRouteSeoMeta('projects', '/projects')
+  },
   {
     path: '/contact',
     name: 'contact',
@@ -93,8 +100,14 @@ function setMetaContent(selector, attrName, attrVal, content) {
 }
 
 router.afterEach((to) => {
+  // Gene - Dec, 26, 2026: resolve per-slug SEO metadata and JSON-LD for dedicated /projects/:slug case studies
+  /*
   const routeKey = typeof to.name === 'string' ? to.name : 'not-found';
   const seo = getRouteSeoMeta(routeKey, to.path);
+  */
+  const routeKey = typeof to.name === 'string' ? to.name : 'not-found';
+  const slug = typeof to.params?.slug === 'string' ? to.params.slug : undefined;
+  const seo = getRouteSeoMeta(routeKey, to.path, { slug });
   const resolvedTitle = seo.title || SITE_META.brandName;
 
   document.title = resolvedTitle;
@@ -118,7 +131,8 @@ router.afterEach((to) => {
     canonicalEl.remove();
   }
 
-  const jsonLdPayload = buildRouteJsonLd(routeKey, to.path);
+  // const jsonLdPayload = buildRouteJsonLd(routeKey, to.path);
+  const jsonLdPayload = buildRouteJsonLd(routeKey, to.path, { slug });
   let jsonLdEl = document.getElementById('harmony-seo-jsonld');
   if (jsonLdPayload) {
     if (!jsonLdEl) {

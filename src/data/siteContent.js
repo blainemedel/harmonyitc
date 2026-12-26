@@ -972,7 +972,29 @@ export const PROJECTS_DATA = {
         capabilitiesSummary: 'Billing, Dispatch, Inventory, Live GPS & Plant GIS · 18-Role RBAC',
         liveHostText: 'admin.switchfiber.ph',
         tech: 'Vue 3, Vite, PrimeVue 4, Pinia, Leaflet GIS, Apache ECharts, REST API',
-        techStack: ['Vue 3', 'Vite', 'PrimeVue 4', 'Leaflet GIS', 'Apache ECharts', 'REST API']
+        techStack: ['Vue 3', 'Vite', 'PrimeVue 4', 'Leaflet GIS', 'Apache ECharts', 'REST API'],
+        // Gene - Dec, 26, 2026: add structured shipped module breakdowns and ecosystem role for dedicated case study pages
+        ecosystemRole: 'Central ISP Control Plane',
+        architectureNote:
+          'Single-page Vue 3 + Pinia control plane coordinating subscriber records, billing exports, technician dispatch locks, and live GIS plant assets behind 18 RBAC roles.',
+        modules: [
+          {
+            title: 'Subscriber & Order Lifecycle',
+            detail: 'Tracks incoming online applications through job orders, service tickets, and active account status.'
+          },
+          {
+            title: 'Clustered Fiber Plant GIS',
+            detail: 'Interactive Leaflet map tracking 240+ LCPs, 1,571+ NAPs, and 23,144+ fiber ports across the Rizal grid.'
+          },
+          {
+            title: 'Work Clocks, GPS & Van Stock',
+            detail: 'Enforces dispatch work-clock locks, live technician GPS visibility, and Materials Transfer Forms for warehouse and van stock.'
+          },
+          {
+            title: 'Invoicing, SOA & 18-Role RBAC',
+            detail: 'Generates printable statements of account, SMS settings, and scoped permissions across 18 operational roles.'
+          }
+        ]
       }
     },
     {
@@ -1010,7 +1032,29 @@ export const PROJECTS_DATA = {
         capabilitiesSummary: '9 Rizal Municipalities · 7 Plans from ₱699/mo up to 1 Gbps',
         liveHostText: 'staging.switchfiber.ph',
         tech: 'Vue 3, Vite, Pinia, Tailwind CSS, Leaflet GIS, Digital Payments (pay.switchfiber.ph)',
-        techStack: ['Vue 3', 'Tailwind CSS', 'Leaflet GIS', 'Digital Payments (pay.switchfiber.ph)']
+        techStack: ['Vue 3', 'Tailwind CSS', 'Leaflet GIS', 'Digital Payments (pay.switchfiber.ph)'],
+        // Gene - Dec, 26, 2026: add structured shipped module breakdowns and ecosystem role for dedicated case study pages
+        ecosystemRole: 'Public Acquisition & Self-Service',
+        architectureNote:
+          'Public Vue 3 portal linking live barangay fiber availability directly to online onboarding, application status lookup, and digital bill settlement.',
+        modules: [
+          {
+            title: 'Rizal Fiber Grid Coverage Checker',
+            detail: 'Lets households and businesses verify barangay fiber availability across 9 Rizal municipalities before applying.'
+          },
+          {
+            title: '7 Transparent FTTH Plan Tiers',
+            detail: 'Covers residential plans from SwitchLite 90 Mbps (₱699) up to business plans reaching 1 Gbps with zero data caps.'
+          },
+          {
+            title: '5-Step Online Application Wizard',
+            detail: 'Captures pinned installation coordinates on a Leaflet map, plan selection, contact info, and e-signature online.'
+          },
+          {
+            title: 'Status Tracker & Digital Bill Pay',
+            detail: 'Offers privacy-masked application tracking, router guides, and payment links via pay.switchfiber.ph (GCash/QR Ph, Maya, WeChat Pay, Visa/Mastercard).'
+          }
+        ]
       }
     },
     {
@@ -1048,7 +1092,29 @@ export const PROJECTS_DATA = {
         capabilitiesSummary: 'Live on Apple App Store (iOS PH, v1.0.4) · Android Closed Testing · Offline PowerSync',
         liveHostText: 'apps.apple.com/ph/app/switch-fiber-tech/id6820303227',
         tech: 'Flutter, Dart, PowerSync, SQLite, Flutter Map, Mobile Barcode Scanner, REST API',
-        techStack: ['Flutter & Dart', 'PowerSync SQLite', 'Offline Maps & GPS', 'iOS App Store (v1.0.4)', 'SwitchFiber REST API']
+        techStack: ['Flutter & Dart', 'PowerSync SQLite', 'Offline Maps & GPS', 'iOS App Store (v1.0.4)', 'SwitchFiber REST API'],
+        // Gene - Dec, 26, 2026: add structured shipped module breakdowns and ecosystem role for dedicated case study pages
+        ecosystemRole: 'Offline-First Field Execution',
+        architectureNote:
+          'Flutter mobile client backed by PowerSync bidirectional SQLite replication so crews finish installations and repairs even with zero cellular signal.',
+        modules: [
+          {
+            title: 'PowerSync Offline SQLite Engine',
+            detail: 'Keeps work queues, plant maps, and completion forms usable in dead zones and reconciles automatically once signal returns.'
+          },
+          {
+            title: '5-Step Field Completion & dBm Checks',
+            detail: 'Logs Start/Finish work clocks, optical power readings, barcode/QR ONU serial scans, geo-tagged photo proofs, and subscriber e-signatures.'
+          },
+          {
+            title: 'Clustered LCP/NAP Plant Maps',
+            detail: 'Displays nearby distribution boxes with turn-by-turn routing so technicians locate open ports fast on site.'
+          },
+          {
+            title: 'Van Stock, MTF & GPON Toolkit',
+            detail: 'Handles technician van inventory, Materials Transfer Form sign-offs, GPS check-ins, and built-in GPON fiber utilities.'
+          }
+        ]
       }
     }
   ],
@@ -1128,6 +1194,80 @@ export const CONTACT_DATA = {
   ]
 };
 */
+// Gene - Dec, 26, 2026: add SwitchFiber connected ecosystem map data and Contact timeline/stage options
+export const SWITCHFIBER_ECOSYSTEM = {
+  eyebrow: 'Connected Architecture',
+  headingLead: 'Three platforms.',
+  headingAccent: 'One live loop.',
+  intro:
+    'Every SwitchFiber subscriber signup, dispatch lock, and offline field install flows through one shared system.',
+  nodes: [
+    {
+      id: 'switchfiber-subscriber',
+      step: '01',
+      label: 'Subscriber Portal',
+      role: 'Acquisition & Billing',
+      host: 'staging.switchfiber.ph',
+      stat: '9 Municipalities · Up to 1 Gbps',
+      handoff: 'Pins address on Rizal GIS map and submits a 5-step signed application.',
+      stack: 'Vue 3 · Tailwind · Leaflet GIS · Digital Pay',
+      nextLabel: 'New application -> Admin queue'
+    },
+    {
+      id: 'switchfiber-admin',
+      step: '02',
+      label: 'Admin Console',
+      role: 'ISP Control Plane',
+      host: 'admin.switchfiber.ph',
+      stat: '23,144+ Ports · 18 RBAC Roles',
+      handoff: 'Assigns NAP port, reserves van stock, and dispatches locked job orders.',
+      stack: 'Vue 3 · PrimeVue 4 · Pinia · ECharts',
+      nextLabel: 'Job order & stock -> Field tablet/phone'
+    },
+    {
+      id: 'switchfiber-mobile',
+      step: '03',
+      label: 'Switch Fiber Tech',
+      role: 'Offline Field App',
+      host: 'iOS App Store · v1.0.4',
+      stat: 'PowerSync SQLite · Zero-Signal Ready',
+      handoff: 'Completes 5-step install with dBm checks, QR serial scan, photos, and e-sign.',
+      stack: 'Flutter · Dart · PowerSync · Offline Maps',
+      nextLabel: 'Synced proof -> Billing & port status updated'
+    }
+  ],
+  lifecycle: [
+    {
+      id: 'apply',
+      num: '01',
+      title: 'Check & Apply',
+      nodeId: 'switchfiber-subscriber',
+      detail: 'Prospect confirms barangay fiber coverage across 9 Rizal towns and submits a pinned 5-step online signup.'
+    },
+    {
+      id: 'dispatch',
+      num: '02',
+      title: 'Plan & Dispatch',
+      nodeId: 'switchfiber-admin',
+      detail: 'Ops staff review under 18-role RBAC, verify NAP port availability, allocate van stock, and dispatch the job order.'
+    },
+    {
+      id: 'install',
+      num: '03',
+      title: 'Install Offline',
+      nodeId: 'switchfiber-mobile',
+      detail: 'Field crew runs Start/Finish clocks, scans ONU serials, logs optical dBm levels, and captures e-signatures even offline.'
+    },
+    {
+      id: 'activate',
+      num: '04',
+      title: 'Sync & Bill',
+      nodeId: 'switchfiber-admin',
+      detail: 'PowerSync reconciles port status and proofs back to Admin, triggering invoicing, SOA exports, and digital payment links.'
+    }
+  ]
+};
+
 export const CONTACT_DATA = {
   hero: {
     eyebrow: 'Contact',
@@ -1136,6 +1276,8 @@ export const CONTACT_DATA = {
     titleEnd: 'useful.'
   },
   directNote: 'Direct to Paulo, Gene & Bry · Typical reply within 24 hours',
+  studioLocation: 'Manila / Rizal, Philippines',
+  studioHours: 'Mon–Fri · 9:00 AM – 6:00 PM PHT',
   briefBuilder: {
     eyebrow: 'Project Scope',
     heading: 'Tell us what you are building.',
@@ -1144,6 +1286,17 @@ export const CONTACT_DATA = {
       { id: 'operations', title: 'Operations System', briefLabel: 'Operations System' },
       { id: 'mobile', title: 'Mobile Field App', briefLabel: 'Mobile Field App' },
       { id: 'portals', title: 'Digital Portal & Billing', briefLabel: 'Digital Portal & Billing' }
+    ],
+    timelines: [
+      { id: 'asap', label: 'ASAP (2–4 weeks)' },
+      { id: 'quarter', label: '1–3 months' },
+      { id: 'longterm', label: '3+ months' },
+      { id: 'exploring', label: 'Flexible / Exploring' }
+    ],
+    projectTypes: [
+      { id: 'new-build', label: 'New System' },
+      { id: 'modernize', label: 'Upgrade Existing' },
+      { id: 'automation', label: 'Workflow Automation' }
     ]
   },
   directBox: {

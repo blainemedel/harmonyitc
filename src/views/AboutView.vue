@@ -1,8 +1,10 @@
 <!-- Gene - Nov, 24, 2026: Editorial About Us with masked hero display, streamlined founder portrait grid, and hairline 4-step process strip -->
+<!-- Gene - Dec, 26, 2026: add founder anchor IDs for Cmd+K jumps and WebP portrait picture fallbacks -->
 <script setup>
 import { ref } from 'vue';
 import { ABOUT_DATA } from '@/data/siteContent';
-import { FOUNDER_PHOTOS } from '@/data/mediaAssets';
+// import { FOUNDER_PHOTOS } from '@/data/mediaAssets';
+import { FOUNDER_PHOTOS, FOUNDER_PHOTOS_WEBP } from '@/data/mediaAssets';
 import UnifiedCtaStrip from '@/components/UnifiedCtaStrip.vue';
 import { useParallaxMotion } from '@/composables/useParallaxMotion';
 import { useCardTilt } from '@/composables/useCardTilt';
@@ -62,6 +64,13 @@ useCardTilt(viewRef);
           </span>
         </h1>
         <p class="editorial-page-lead ed-reveal">{{ ABOUT_DATA.hero.lead }}</p>
+        <div class="about-studio-meta mono-tag ed-reveal">
+          <span>Manila &amp; Rizal &middot; UTC+8</span>
+          <span aria-hidden="true">/</span>
+          <span>3 Senior Leads</span>
+          <span aria-hidden="true">/</span>
+          <span>Zero Account-Manager Layers</span>
+        </div>
         <div class="ed-line-draw editorial-hero-rule" aria-hidden="true" />
       </div>
     </section>
@@ -79,19 +88,27 @@ useCardTilt(viewRef);
         </div>
 
         <div class="founders-editorial-grid">
-          <article v-for="founder in ABOUT_DATA.team.founders" :key="founder.id" class="founder-card">
+          <article
+            v-for="founder in ABOUT_DATA.team.founders"
+            :id="founder.id"
+            :key="founder.id"
+            class="founder-card"
+          >
             <div class="founder-portrait-frame">
               <!-- Gene - Nov, 29, 2026: Added async image decoding on founder portraits -->
-              <img
-                :src="FOUNDER_PHOTOS[founder.imageKey]"
-                :alt="founder.alt"
-                class="founder-portrait-img"
-                :class="founder.imageClass"
-                :width="founder.width"
-                :height="founder.height"
-                loading="lazy"
-                decoding="async"
-              />
+              <picture>
+                <source :srcset="FOUNDER_PHOTOS_WEBP[founder.imageKey]" type="image/webp" />
+                <img
+                  :src="FOUNDER_PHOTOS[founder.imageKey]"
+                  :alt="founder.alt"
+                  class="founder-portrait-img"
+                  :class="founder.imageClass"
+                  :width="founder.width"
+                  :height="founder.height"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
             </div>
 
             <div class="founder-card-body">
@@ -165,7 +182,7 @@ useCardTilt(viewRef);
 
         <div class="process-strip">
           <div v-for="step in ABOUT_DATA.process.steps" :key="step.num" class="process-step">
-            <div class="process-step-num">{{ step.num }}</div>
+            <div class="process-step-num mono-tag">{{ step.num }}</div>
             <h3 class="process-step-title">{{ step.title }}</h3>
             <p class="process-step-desc">{{ step.desc }}</p>
           </div>

@@ -6,10 +6,14 @@ import AmbientBackdrop from '@/components/AmbientBackdrop.vue';
 import SiteHeader from '@/components/SiteHeader.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import BackToTop from '@/components/BackToTop.vue';
+// Gene - Dec, 26, 2026: mount global Cmd+K CommandPalette and initialize shared motion preference
+import CommandPalette from '@/components/CommandPalette.vue';
 import { useClipboard } from '@/composables/useClipboard';
+import { useMotionPreference } from '@/composables/useMotionPreference';
 
 const route = useRoute();
 const { toastVisible, toastMessage } = useClipboard();
+useMotionPreference();
 
 const scrollProgressPct = ref(0);
 let progressRaf = 0;
@@ -78,6 +82,8 @@ onBeforeUnmount(() => {
     <SiteFooter :is-home="route.name === 'home'" />
 
     <BackToTop />
+
+    <CommandPalette />
 
     <div
       id="copied-toast"

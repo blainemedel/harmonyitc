@@ -57,6 +57,20 @@ button {
   outline-offset: 3px;
 }
 
+/* Gene - Dec, 26, 2026: add monospace utility class and anchor scroll-margin below sticky header */
+.mono-tag {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+main [id] {
+  scroll-margin-top: calc(var(--header-height) + 1.75rem);
+}
+
+picture {
+  display: contents;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -171,6 +185,18 @@ button {
   height: 24vh;
   background: linear-gradient(180deg, rgba(12, 52, 87, 0) 0%, rgba(34, 88, 128, 0.34) 42%, rgba(42, 94, 136, 0.46) 76%, rgba(50, 93, 131, 0.52) 100%);
   pointer-events: none;
+}
+
+/* Gene - Dec, 26, 2026: subtle film grain over slate-navy backdrop so gradients do not band */
+.ambient-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.032;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
 }
 
 .ambient-corner-coil {

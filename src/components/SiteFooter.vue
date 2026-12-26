@@ -1,9 +1,13 @@
 <!-- Gene - Nov, 23, 2026: Minimalist site footer with navigation links, email, and giant harmony wordmark -->
+<!-- Gene - Dec, 26, 2026: add subtle motion pause toggle and Cmd+K jump button in footer micro-row -->
 <script setup>
 import { RouterLink } from 'vue-router';
 import { NAV_ITEMS, SITE_META } from '@/data/siteContent';
 // Gene - Nov, 29, 2026: Added Illuminated h vector wordmark component for SiteFooter
 import HarmonyLogoMark from '@/components/HarmonyLogoMark.vue';
+import { useMotionPreference } from '@/composables/useMotionPreference';
+import { useCommandPalette } from '@/composables/useCommandPalette';
+import { useClipboard } from '@/composables/useClipboard';
 
 defineProps({
   isHome: {
@@ -11,6 +15,16 @@ defineProps({
     default: false
   }
 });
+
+const { isReduced, osReduced, toggleMotionPreference } = useMotionPreference();
+const { openCommandPalette } = useCommandPalette();
+const { showToast } = useClipboard();
+
+function handleToggleMotion() {
+  if (osReduced.value) return;
+  const paused = toggleMotionPreference();
+  showToast(paused ? 'Ambient motion paused' : 'Ambient motion resumed');
+}
 </script>
 
 <template>
@@ -30,6 +44,24 @@ defineProps({
             {{ item.label }}
           </RouterLink>
           <a :href="`mailto:${SITE_META.email}`">{{ SITE_META.email }}</a>
+          <button
+            type="button"
+            class="footer-utility-btn mono-tag"
+            :disabled="osReduced"
+            :aria-pressed="String(isReduced)"
+            :title="osReduced ? 'Reduced motion enabled by system settings' : 'Toggle ambient motion'"
+            @click="handleToggleMotion"
+          >
+            {{ osReduced ? 'Motion: OS Reduced' : isReduced ? 'Motion: Paused' : 'Motion: Live' }}
+          </button>
+          <button
+            type="button"
+            class="footer-utility-btn mono-tag"
+            aria-label="Open quick navigation palette"
+            @click="openCommandPalette($event.currentTarget)"
+          >
+            &#8984;K
+          </button>
         </nav>
       </div>
     </div>

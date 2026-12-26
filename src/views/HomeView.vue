@@ -1,18 +1,22 @@
 <!-- Gene - Nov, 24, 2026: Monumental editorial Home with full-bleed HeroWaveField, kinetic marquee, interactive capability rows, asymmetric SwitchFiber work bento, and CaseStudyModal -->
 <script setup>
 // Gene - Nov, 24, 2026: Added lifecycle hooks for kinetic harmonic wave motion on hero headline
+// Gene - Dec, 26, 2026: wire shared motion preference, interactive orb mode + drag hint, ecosystem map, WebP media, and direct case study links
 // import { ref, computed } from 'vue';
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { RouterLink } from 'vue-router';
 import { HOME_DATA, PROJECTS_DATA } from '@/data/siteContent';
-import { PROJECT_THUMBNAILS } from '@/data/mediaAssets';
+// import { PROJECT_THUMBNAILS } from '@/data/mediaAssets';
+import { PROJECT_THUMBNAILS, PROJECT_THUMBNAILS_WEBP } from '@/data/mediaAssets';
 import HeroWaveField from '@/components/HeroWaveField.vue';
 // Gene - Nov, 24, 2026: Added interactive 3D HeroParticleOrb backing the editorial hero right/background composition
 import HeroParticleOrb from '@/components/HeroParticleOrb.vue';
+import SwitchFiberEcosystem from '@/components/SwitchFiberEcosystem.vue';
 import UnifiedCtaStrip from '@/components/UnifiedCtaStrip.vue';
-import CaseStudyModal from '@/components/CaseStudyModal.vue';
+// import CaseStudyModal from '@/components/CaseStudyModal.vue';
 import { useParallaxMotion } from '@/composables/useParallaxMotion';
 import { useCardTilt } from '@/composables/useCardTilt';
+import { useMotionPreference } from '@/composables/useMotionPreference';
 
 // Gene - Nov, 24, 2026: Superseded interactive 4-pillar HeroWorkPreview / HarmonyMotionStage script state
 /*
@@ -38,12 +42,27 @@ const viewRef = ref(null);
 useParallaxMotion(viewRef);
 useCardTilt(viewRef);
 
+const { isReduced } = useMotionPreference();
 const expandedCapId = ref(HOME_DATA.capabilitiesSection.items[0]?.id || '');
-const activeProject = ref(null);
-let lastTriggerEl = null;
+const capTriggerRefs = ref([]);
+const orbDragged = ref(false);
+const orbMode = computed(() => expandedCapId.value || 'default');
 
 function toggleCapability(id) {
   expandedCapId.value = expandedCapId.value === id ? '' : id;
+}
+
+function handleCapKeyDown(idx, event) {
+  const items = HOME_DATA.capabilitiesSection.items;
+  let targetIdx = -1;
+  if (event.key === 'ArrowDown') targetIdx = (idx + 1) % items.length;
+  else if (event.key === 'ArrowUp') targetIdx = (idx - 1 + items.length) % items.length;
+  else if (event.key === 'Home') targetIdx = 0;
+  else if (event.key === 'End') targetIdx = items.length - 1;
+  if (targetIdx >= 0) {
+    event.preventDefault();
+    capTriggerRefs.value[targetIdx]?.focus();
+  }
 }
 
 const featuredProjects = computed(() =>
@@ -51,6 +70,10 @@ const featuredProjects = computed(() =>
     .map((id) => PROJECTS_DATA.projects.find((p) => p.id === id))
     .filter(Boolean)
 );
+
+/*
+const activeProject = ref(null);
+let lastTriggerEl = null;
 
 function openCaseStudy(project, event) {
   lastTriggerEl = event?.currentTarget || null;
@@ -62,10 +85,12 @@ function closeCaseStudy() {
   lastTriggerEl?.focus();
   lastTriggerEl = null;
 }
+*/
 
 // Gene - Nov, 24, 2026: Pre-split hero headline words/characters and run GPU-composited harmonic letter-wave + pointer proximity ripple
 const heroTitleRef = ref(null);
 let cleanupHeadlineMotion = null;
+let syncHeadlineLoop = null;
 
 const animatedHeadlineLines = HOME_DATA.headlineLines.map((line, lineIdx) => {
   let charIndexInLine = 0;
@@ -90,9 +115,6 @@ const animatedHeadlineLines = HOME_DATA.headlineLines.map((line, lineIdx) => {
 onMounted(() => {
   const titleEl = heroTitleRef.value;
   if (!titleEl) return;
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) return;
 
   const charEls = Array.from(titleEl.querySelectorAll('.hero-wave-char'));
   if (charEls.length === 0) return;
@@ -178,21 +200,33 @@ onMounted(() => {
       node.el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg)`;
     }
 
-    if (!isUnmounted && isInView && !document.hidden) {
+    if (!isUnmounted && !isReduced.value && isInView && !document.hidden) {
       rafId = requestAnimationFrame(renderHeadlineFrame);
     }
   }
 
+  function resetHeadlineTransforms() {
+    for (let i = 0; i < charNodes.length; i++) {
+      charNodes[i].el.style.transform = '';
+    }
+  }
+
   function syncLoop() {
-    const shouldRun = !isUnmounted && isInView && !document.hidden;
+    const shouldRun = !isUnmounted && !isReduced.value && isInView && !document.hidden;
     if (shouldRun && !rafId) {
       lastTime = performance.now();
       rafId = requestAnimationFrame(renderHeadlineFrame);
-    } else if (!shouldRun && rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
+    } else if (!shouldRun) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      if (isReduced.value) {
+        resetHeadlineTransforms();
+      }
     }
   }
+  syncHeadlineLoop = syncLoop;
 
   const onPointerMove = (e) => {
     const titleRect = titleEl.getBoundingClientRect();
@@ -252,7 +286,12 @@ onMounted(() => {
   };
 });
 
+watch(isReduced, () => {
+  syncHeadlineLoop?.();
+});
+
 onBeforeUnmount(() => {
+  syncHeadlineLoop = null;
   cleanupHeadlineMotion?.();
   cleanupHeadlineMotion = null;
 });
@@ -346,7 +385,16 @@ onBeforeUnmount(() => {
     <section class="hero-editorial" aria-label="Introduction">
       <HeroWaveField />
       <!-- Gene - Nov, 24, 2026: Interactive 3D particle orb floating on the right side / background of the hero -->
-      <HeroParticleOrb />
+      <HeroParticleOrb :mode="orbMode" @interacted="orbDragged = true" />
+
+      <div
+        v-if="!orbDragged && !isReduced"
+        class="hero-orb-hint mono-tag"
+        aria-hidden="true"
+      >
+        <span class="ed-live-dot" />
+        <span>Drag orb to orbit</span>
+      </div>
 
       <div class="section-inner hero-editorial-inner">
         <div class="hero-editorial-top">
@@ -479,7 +527,7 @@ onBeforeUnmount(() => {
 
         <div class="cap-list">
           <article
-            v-for="cap in HOME_DATA.capabilitiesSection.items"
+            v-for="(cap, idx) in HOME_DATA.capabilitiesSection.items"
             :key="cap.id"
             class="cap-row"
             :class="{ 'is-open': expandedCapId === cap.id }"
@@ -487,16 +535,18 @@ onBeforeUnmount(() => {
             <!-- Gene - Nov, 29, 2026: Wrapped capability accordion button inside semantic h3 heading -->
             <h3 class="cap-row-heading">
               <button
+                :ref="(el) => { if (el) capTriggerRefs[idx] = el; }"
                 type="button"
                 class="cap-row-trigger"
                 :aria-expanded="String(expandedCapId === cap.id)"
                 :aria-controls="`cap-panel-${cap.id}`"
                 @click="toggleCapability(cap.id)"
+                @keydown="handleCapKeyDown(idx, $event)"
               >
-                <span class="cap-row-num">{{ cap.num }}</span>
+                <span class="cap-row-num mono-tag">{{ cap.num }}</span>
                 <span class="cap-row-title">{{ cap.title }}</span>
                 <span class="cap-row-meta">
-                  <span class="cap-row-tag">{{ cap.tag }}</span>
+                  <span class="cap-row-tag mono-tag">{{ cap.tag }}</span>
                   <span class="cap-row-plus" aria-hidden="true">
                     <span class="cap-plus-h" />
                     <span class="cap-plus-v" />
@@ -553,6 +603,9 @@ onBeforeUnmount(() => {
           </RouterLink>
         </div>
 
+        <!-- Gene - Dec, 26, 2026: show interactive SwitchFiber connected ecosystem diagram above the 3 platform bento cards -->
+        <SwitchFiberEcosystem class="home-ecosystem-block" />
+
         <div class="bento-grid">
           <article
             v-for="(project, idx) in featuredProjects"
@@ -560,6 +613,7 @@ onBeforeUnmount(() => {
             class="bento-card"
             :class="{ 'bento-card--lead': idx === 0 }"
           >
+            <!--
             <button
               type="button"
               class="bento-media-btn"
@@ -567,7 +621,6 @@ onBeforeUnmount(() => {
               :aria-label="`Inspect ${project.title} case study`"
               @click="openCaseStudy(project, $event)"
             >
-              <!-- Gene - Nov, 29, 2026: Added async decoding for non-blocking featured project thumbnails -->
               <img
                 :src="PROJECT_THUMBNAILS[project.imageKey]"
                 :alt="project.alt"
@@ -579,11 +632,32 @@ onBeforeUnmount(() => {
               />
               <span class="bento-inspect-chip" aria-hidden="true">Case Study &#8599;</span>
             </button>
+            -->
+            <RouterLink
+              :to="`/projects/${project.id}`"
+              class="bento-media-btn"
+              :class="project.thumbModifier"
+              :aria-label="`Read ${project.title} case study`"
+            >
+              <picture>
+                <source :srcset="PROJECT_THUMBNAILS_WEBP[project.imageKey]" type="image/webp" />
+                <img
+                  :src="PROJECT_THUMBNAILS[project.imageKey]"
+                  :alt="project.alt"
+                  :width="project.width"
+                  :height="project.height"
+                  class="bento-media-img"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <span class="bento-inspect-chip" aria-hidden="true">Case Study &#8599;</span>
+            </RouterLink>
 
             <div class="bento-card-body">
               <div class="bento-card-meta">
-                <span class="bento-index">{{ project.indexNum }}</span>
-                <span class="bento-subtitle">{{ project.subtitle }}</span>
+                <span class="bento-index mono-tag">{{ project.indexNum }}</span>
+                <span class="bento-subtitle mono-tag">{{ project.subtitle }}</span>
               </div>
 
               <h3 class="bento-card-title">{{ project.title }}</h3>
@@ -606,6 +680,7 @@ onBeforeUnmount(() => {
                     <span>{{ project.liveActionLabel }}</span>
                     <span aria-hidden="true">&#8599;</span>
                   </a>
+                  <!--
                   <button
                     type="button"
                     class="editorial-pill-action"
@@ -614,6 +689,14 @@ onBeforeUnmount(() => {
                     <span>Case Study</span>
                     <span aria-hidden="true">&rarr;</span>
                   </button>
+                  -->
+                  <RouterLink
+                    :to="`/projects/${project.id}`"
+                    class="editorial-pill-action"
+                  >
+                    <span>Case Study</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </RouterLink>
                 </div>
               </div>
             </div>
@@ -625,6 +708,6 @@ onBeforeUnmount(() => {
     <!-- Section 5: Seamless Big-Text Closing Band -->
     <UnifiedCtaStrip v-bind="HOME_DATA.closingCta" />
 
-    <CaseStudyModal :project="activeProject" @close="closeCaseStudy" />
+    <!-- <CaseStudyModal :project="activeProject" @close="closeCaseStudy" /> -->
   </div>
 </template>

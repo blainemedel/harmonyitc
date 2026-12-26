@@ -11,15 +11,34 @@ import {
   escapeHtmlAttr,
   serializeJsonLd
 } from '../src/utils/seoMeta.js';
+// Gene - Dec, 26, 2026: import PROJECTS_DATA so every /projects/:slug page gets static prerendered SEO HTML
+import { PROJECTS_DATA } from '../src/data/siteContent.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
 const INDEX_PATH = path.join(DIST_DIR, 'index.html');
 
+/*
 const TARGETS = [
   { routeName: 'home', routePath: '/', outFile: 'index.html' },
   { routeName: 'about', routePath: '/about', outFile: 'about.html' },
   { routeName: 'projects', routePath: '/projects', outFile: 'projects.html' },
+  { routeName: 'contact', routePath: '/contact', outFile: 'contact.html' },
+  { routeName: 'not-found', routePath: '/404', outFile: '404.html' }
+];
+*/
+const PROJECT_TARGETS = PROJECTS_DATA.projects.map((p) => ({
+  routeName: 'project-detail',
+  routePath: `/projects/${p.id}`,
+  slug: p.id,
+  outFile: `projects/${p.id}.html`
+}));
+
+const TARGETS = [
+  { routeName: 'home', routePath: '/', outFile: 'index.html' },
+  { routeName: 'about', routePath: '/about', outFile: 'about.html' },
+  { routeName: 'projects', routePath: '/projects', outFile: 'projects.html' },
+  ...PROJECT_TARGETS,
   { routeName: 'contact', routePath: '/contact', outFile: 'contact.html' },
   { routeName: 'not-found', routePath: '/404', outFile: '404.html' }
 ];
@@ -82,9 +101,10 @@ const rawTemplateHtml = fs.readFileSync(INDEX_PATH, 'utf8');
 const templateHtml = rawTemplateHtml.replace(/<!--[\s\S]*?-->\s*/g, '');
 
 for (const target of TARGETS) {
-  const meta = getRouteSeoMeta(target.routeName, target.routePath);
-  const jsonLd = buildRouteJsonLd(target.routeName, target.routePath);
-  const appHtml = buildPrerenderAppHtml(target.routeName);
+  const opts = target.slug ? { slug: target.slug } : {};
+  const meta = getRouteSeoMeta(target.routeName, target.routePath, opts);
+  const jsonLd = buildRouteJsonLd(target.routeName, target.routePath, opts);
+  const appHtml = buildPrerenderAppHtml(target.routeName, opts);
 
   let out = templateHtml;
   out = replaceTitle(out, meta.title);
@@ -101,6 +121,7 @@ for (const target of TARGETS) {
   out = injectAppContent(out, appHtml);
 
   const outPath = path.join(DIST_DIR, target.outFile);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, out, 'utf8');
 
   // Verify emitted HTML invariants

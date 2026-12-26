@@ -9,8 +9,11 @@
 
 - [Home](https://harmonyitc.dev/): Overview of capabilities across Web Platforms, Operations Systems, Mobile Field Apps, and Digital Portals.
 - [About Us](https://harmonyitc.dev/about): Founding engineers and UX/QA lead — Paulo Antazo (Backend & Cloud), Gene Medel (Frontend & Systems), and Bry Medel (Operations, UX/UI & QA) — and our 4-step workflow.
-- [Projects](https://harmonyitc.dev/projects): Live SwitchFiber case studies covering SwitchFiber Admin (https://admin.switchfiber.ph/), the SwitchFiber Public & Subscriber Portal (https://staging.switchfiber.ph/, 9 municipalities in Rizal, plans up to 1 Gbps), and Switch Fiber Tech (https://apps.apple.com/ph/app/switch-fiber-tech/id6820303227), an offline-first Flutter and PowerSync field app live on the iOS App Store in the Philippines.
-- [Contact Us](https://harmonyitc.dev/contact): Project brief builder and direct contact channel to Paulo, Gene, and Bry.
+- [Projects](https://harmonyitc.dev/projects): Connected SwitchFiber ecosystem overview and live platform showcase.
+- [SwitchFiber Admin Case Study](https://harmonyitc.dev/projects/switchfiber-admin): ISP control plane at https://admin.switchfiber.ph/ (23,144+ fiber ports GIS, 1,571+ NAPs, 240+ LCPs, 18-role RBAC, billing, work clocks, live GPS, and van stock).
+- [SwitchFiber Subscriber Portal Case Study](https://harmonyitc.dev/projects/switchfiber-subscriber): Public web & billing portal at https://staging.switchfiber.ph/ (9 municipalities in Rizal, 7 FTTH plans from ₱699/mo up to 1 Gbps, 5-step online signup, digital bill pay).
+- [Switch Fiber Tech iOS Case Study](https://harmonyitc.dev/projects/switchfiber-mobile): Offline-first Flutter & PowerSync field operations app live on the iOS App Store (PH, v1.0.4) at https://apps.apple.com/ph/app/switch-fiber-tech/id6820303227.
+- [Contact Us](https://harmonyitc.dev/contact): Interactive project brief builder (scope, project type, timeline) and direct contact channel to Paulo, Gene, and Bry.
 
 ## Services
 

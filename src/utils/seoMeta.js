@@ -98,7 +98,79 @@ function normalizeCanonicalPath(routeName, routePath) {
   return withoutHashOrQuery.replace(/\.html$/i, '').replace(/\/+$/, '') || '/';
 }
 
+// Gene - Dec, 26, 2026: add per-project SERP metadata map for dedicated /projects/:slug routes
+export const PROJECT_SEO_CONFIG = {
+  'switchfiber-admin': {
+    title: 'SwitchFiber Admin Case Study | Harmony ITC',
+    description:
+      'SwitchFiber Admin console by Harmony ITC: 23,144+ fiber ports GIS, 18-role RBAC, billing, work clocks, live GPS, and van stock.'
+  },
+  'switchfiber-subscriber': {
+    title: 'SwitchFiber Subscriber Portal Case Study | Harmony ITC',
+    description:
+      'SwitchFiber public web and subscriber portal by Harmony ITC: Rizal GIS coverage checker, 7 plans up to 1 Gbps, 5-step signup, and digital pay.'
+  },
+  'switchfiber-mobile': {
+    title: 'Switch Fiber Tech iOS App Case Study | Harmony ITC',
+    description:
+      'Switch Fiber Tech Flutter field app by Harmony ITC: live on iOS App Store (v1.0.4) with PowerSync offline SQLite, dBm checks, and GIS maps.'
+  }
+};
+
+export function findProjectBySlug(slug) {
+  if (!slug || typeof slug !== 'string') return null;
+  const clean = slug.trim();
+  return PROJECTS_DATA.projects.find((p) => p.id === clean) || null;
+}
+
+/*
 export function getRouteSeoMeta(routeName = 'home', routePath) {
+  const key = ROUTE_SEO_CONFIG[routeName] ? routeName : 'not-found';
+  const entry = ROUTE_SEO_CONFIG[key];
+  const canonicalPath = entry.indexable ? normalizeCanonicalPath(key, routePath) : null;
+
+  return {
+    routeName: key,
+    title: entry.title,
+    description: entry.description,
+    robots: entry.robots,
+    indexable: entry.indexable,
+    canonicalUrl: canonicalPath ? `${SITE_META.domain}${canonicalPath}` : null,
+    ogImage: SITE_META.ogImage,
+    ogImageAlt: OG_IMAGE_ALT,
+    ogType: entry.ogType
+  };
+}
+*/
+export function getRouteSeoMeta(routeName = 'home', routePath, options = {}) {
+  if (routeName === 'project-detail') {
+    const inferredSlug =
+      options.slug ||
+      (typeof routePath === 'string' && routePath.startsWith('/projects/')
+        ? routePath.replace(/^\/projects\//, '').split(/[/?#]/)[0]
+        : '');
+    const project = findProjectBySlug(inferredSlug);
+    if (!project) {
+      return getRouteSeoMeta('not-found', routePath);
+    }
+    const custom = PROJECT_SEO_CONFIG[project.id];
+    const title = custom?.title || `${project.title} | Harmony ITC`;
+    const description = custom?.description || project.shortDesc;
+    const canonicalUrl = `${SITE_META.domain}/projects/${project.id}`;
+    return {
+      routeName: 'project-detail',
+      slug: project.id,
+      title,
+      description,
+      robots: INDEXABLE_ROBOTS,
+      indexable: true,
+      canonicalUrl,
+      ogImage: SITE_META.ogImage,
+      ogImageAlt: project.alt || OG_IMAGE_ALT,
+      ogType: 'article'
+    };
+  }
+
   const key = ROUTE_SEO_CONFIG[routeName] ? routeName : 'not-found';
   const entry = ROUTE_SEO_CONFIG[key];
   const canonicalPath = entry.indexable ? normalizeCanonicalPath(key, routePath) : null;
@@ -204,13 +276,59 @@ function buildBreadcrumbList(pageName, pageUrl) {
   };
 }
 
+// Gene - Dec, 26, 2026: support 3-level BreadcrumbList and SoftwareApplication JSON-LD for /projects/:slug
+/*
 export function buildRouteJsonLd(routeName = 'home', routePath) {
   const meta = getRouteSeoMeta(routeName, routePath);
+*/
+export function buildRouteJsonLd(routeName = 'home', routePath, options = {}) {
+  const meta = getRouteSeoMeta(routeName, routePath, options);
   if (!meta.indexable || !meta.canonicalUrl) {
     return null;
   }
 
   const graph = [buildOrganizationNode(), buildWebSiteNode()];
+
+  if (meta.routeName === 'project-detail' && meta.slug) {
+    const project = findProjectBySlug(meta.slug);
+    if (project) {
+      const appNode = {
+        '@type': 'SoftwareApplication',
+        '@id': `${meta.canonicalUrl}#software`,
+        name: project.title,
+        description: project.desc,
+        applicationCategory:
+          project.platform === 'mobile' ? 'BusinessApplication' : 'WebApplication',
+        operatingSystem:
+          project.platform === 'mobile' ? 'iOS, Android' : 'Web Browser',
+        creator: { '@id': `${SITE_META.domain}/#organization` },
+        ...(project.liveUrl ? { url: project.liveUrl } : {}),
+        ...(project.platform === 'mobile' && project.liveUrl ? { downloadUrl: project.liveUrl } : {})
+      };
+      graph.push({
+        '@type': 'WebPage',
+        '@id': `${meta.canonicalUrl}#webpage`,
+        url: meta.canonicalUrl,
+        name: meta.title,
+        description: meta.description,
+        inLanguage: 'en',
+        isPartOf: { '@id': `${SITE_META.domain}/#website` },
+        breadcrumb: { '@id': `${meta.canonicalUrl}#breadcrumb` },
+        mainEntity: { '@id': `${meta.canonicalUrl}#software` }
+      });
+      graph.push({
+        '@type': 'BreadcrumbList',
+        '@id': `${meta.canonicalUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_META.domain}/` },
+          { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE_META.domain}/projects` },
+          { '@type': 'ListItem', position: 3, name: project.title, item: meta.canonicalUrl }
+        ]
+      });
+      graph.push(appNode);
+      return { '@context': 'https://schema.org', '@graph': graph };
+    }
+  }
 
   if (meta.routeName === 'home') {
     graph.push({
@@ -335,6 +453,8 @@ function renderStaticShell(mainBodyHtml) {
   // const brandAnchorHtml = '<a href="/" class="brand-logo" aria-label="Harmony IT Consultancy Home">Harmony ITC — IT Consultancy</a>';
   const brandAnchorHtml = '<a href="/" class="brand-logo" aria-label="Harmony IT Consultancy Home">Harmony — IT Consultancy</a>';
 
+// Gene - Dec, 26, 2026: style static prerender shell on the slate-navy surface so cold loads do not flash unstyled text
+/*
   return `<div class="app-shell">
   <header class="site-header">
     <div class="header-inner">
@@ -354,9 +474,62 @@ function renderStaticShell(mainBodyHtml) {
     </div>
   </footer>
 </div>`;
+*/
+  return `<div class="app-shell" style="background:#17395c;color:#fdffff;min-height:100vh;">
+  <header class="site-header">
+    <div class="header-inner">
+      ${brandAnchorHtml}
+      <nav class="nav-links" aria-label="Main Navigation">${navLinks}</nav>
+    </div>
+  </header>
+  <main id="main-content" class="section-inner" style="padding: 4.5rem 2rem 3rem; max-width: 1200px; margin: 0 auto;">
+    ${mainBodyHtml}
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-micro-row">
+        <span>&copy; ${SITE_META.copyrightYear} ${escapeHtml(SITE_META.brandName)}. All rights reserved.</span>
+        <nav class="footer-micro-links" aria-label="Footer Navigation">${navLinks} <a href="mailto:${escapeHtmlAttr(SITE_META.email)}">${escapeHtml(SITE_META.email)}</a></nav>
+      </div>
+    </div>
+  </footer>
+</div>`;
 }
 
+// Gene - Dec, 26, 2026: add static prerender HTML generator for dedicated /projects/:slug case studies
+/*
 export function buildPrerenderAppHtml(routeName = 'home') {
+*/
+export function buildPrerenderAppHtml(routeName = 'home', options = {}) {
+  if (routeName === 'project-detail') {
+    const project = findProjectBySlug(options.slug);
+    if (!project) {
+      return buildPrerenderAppHtml('not-found');
+    }
+    const modulesHtml = (project.caseStudy.modules || [])
+      .map(
+        (m) => `<li><strong>${escapeHtml(m.title)}:</strong> ${escapeHtml(m.detail)}</li>`
+      )
+      .join('\n      ');
+    const liveHtml = project.liveUrl
+      ? `<p><a href="${escapeHtmlAttr(project.liveUrl)}" rel="noopener noreferrer">${escapeHtml(project.caseStudy.liveHostText || project.liveUrl)}</a></p>`
+      : '';
+    return renderStaticShell(`
+    <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/projects">Projects</a> / <span>${escapeHtml(project.subtitle)}</span></nav>
+    <section>
+      <p>${escapeHtml(project.caseStudy.eyebrow)}</p>
+      <h1>${escapeHtml(project.caseStudy.title)}</h1>
+      <p>${escapeHtml(project.desc)}</p>
+      ${liveHtml}
+    </section>
+    <section>
+      <h2>Operational Context</h2>
+      <p>${escapeHtml(project.caseStudy.challenge)}</p>
+      <h2>Delivered Platform Solution</h2>
+      <p>${escapeHtml(project.caseStudy.solution)}</p>
+      ${modulesHtml ? `<h2>Shipped Modules</h2><ul>${modulesHtml}</ul>` : ''}
+    </section>`);
+  }
   if (routeName === 'about') {
     const foundersHtml = ABOUT_DATA.team.founders
       .map(

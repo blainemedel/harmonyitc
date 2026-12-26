@@ -1,14 +1,30 @@
 <!-- Gene - Nov, 24, 2026: Interactive 3D Canvas particle orb positioned on the hero right/background with harmonic breathing, orbital rings, and cursor physics -->
+<!-- Gene - Dec, 26, 2026: add interactive drag-to-orbit inertia, capability harmonic modes, and shared motion pause sync -->
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import {
   computeOrbLayout,
   createOrbParticles,
-  buildShellEdges
+  buildShellEdges,
+  getOrbMode,
+  stepOrbInertia
 } from '@/utils/particleOrbGeometry';
+import { useMotionPreference } from '@/composables/useMotionPreference';
+
+const props = defineProps({
+  mode: {
+    type: String,
+    default: 'default'
+  }
+});
+
+const emit = defineEmits(['interacted']);
 
 const canvasRef = ref(null);
+const { isReduced } = useMotionPreference();
 let cleanup = null;
+let syncOrbLoop = null;
+let redrawStatic = null;
 
 function easeOutCubic(t) {
   const inv = 1 - t;
@@ -22,7 +38,8 @@ onMounted(() => {
   if (!ctx) return;
 
   const host = canvas.parentElement || canvas;
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isPaused = () => isReduced.value;
 
   let width = 1200;
   let height = 720;
@@ -112,6 +129,14 @@ onMounted(() => {
   let curShiftX = 0;
   let curShiftY = 0;
 
+  // Gene - Dec, 26, 2026: drag-to-orbit inertia state
+  let isDragging = false;
+  let dragPointerId = null;
+  let lastDragX = 0;
+  let lastDragY = 0;
+  let hasNotifiedDrag = false;
+  let dragState = { yaw: 0, pitch: 0, vx: 0, vy: 0 };
+
   let isInView = true;
   let rafId = 0;
   const startedAt = performance.now();
@@ -123,12 +148,18 @@ onMounted(() => {
     rafId = 0;
     const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
     lastTime = now;
+    const paused = isPaused();
+    const modeProfile = getOrbMode(props.mode);
 
-    if (!prefersReduced) {
+    if (!paused) {
       time += dt;
-      rotY += dt * (0.26 + scrollBoost * 0.055);
+      rotY += dt * (modeProfile.spinRate + scrollBoost * 0.055);
       coreRotY -= dt * (0.18 + scrollBoost * 0.04);
       scrollBoost *= Math.pow(0.9, dt * 60);
+
+      if (!isDragging) {
+        dragState = stepOrbInertia(dragState, dt);
+      }
 
       const tiltLerp = 1 - Math.exp(-7.5 * dt);
       const shiftLerp = 1 - Math.exp(-6.5 * dt);
@@ -138,19 +169,19 @@ onMounted(() => {
       curShiftY += (targetShiftY - curShiftY) * shiftLerp;
     }
 
-    const intro = prefersReduced ? 1 : easeOutCubic(Math.min(1, (now - startedAt) / 950));
+    const intro = paused ? 1 : easeOutCubic(Math.min(1, (now - startedAt) / 950));
     const introScale = 0.86 + 0.14 * intro;
     const R = layout.radius * introScale;
     const globalAlpha = layout.intensity * intro;
 
-    const floatY = prefersReduced ? 0 : Math.sin(time * 1.05) * 7.5;
+    const floatY = paused ? 0 : Math.sin(time * 1.05) * 7.5;
     const orbX = layout.cx + curShiftX;
     const orbY = layout.cy + curShiftY + floatY;
     const fov = Math.max(180, R * 3.2);
 
-    const effRotY = rotY + curTiltY;
-    const effCoreRotY = coreRotY + curTiltY * 0.65;
-    const rotX = 0.24 + Math.sin(time * 0.42) * 0.14 + curTiltX;
+    const effRotY = rotY + curTiltY + dragState.yaw;
+    const effCoreRotY = coreRotY + curTiltY * 0.65 + dragState.yaw * 0.55;
+    const rotX = 0.24 + Math.sin(time * 0.42) * 0.14 + curTiltX + dragState.pitch;
     const rotZ = -0.14 + Math.cos(time * 0.31) * 0.06;
 
     const cosSY = Math.cos(effRotY);
@@ -163,7 +194,7 @@ onMounted(() => {
     const sinZ = Math.sin(rotZ);
 
     const distToOrb = Math.hypot(pointerPxX - orbX, pointerPxY - orbY);
-    const pointerNearOrb = !prefersReduced && pointerActive && distToOrb < R * 1.45;
+    const pointerNearOrb = !paused && pointerActive && !isDragging && distToOrb < R * 1.45;
     const repelR = R * 0.44;
     const springLerp = 1 - Math.exp(-12 * dt);
 
@@ -176,7 +207,7 @@ onMounted(() => {
 
       if (p.layer === 'halo') {
         const ringSpin = p.ringIndex === 0 ? time * 0.14 : -time * 0.11;
-        const a = p.angle + (prefersReduced ? 0 : time * p.orbitSpeed + ringSpin);
+        const a = p.angle + (paused ? 0 : time * p.orbitSpeed + ringSpin);
         const rOrbit = R * p.orbitRadius;
         const rx0 = Math.cos(a) * rOrbit;
         const rz0 = Math.sin(a) * rOrbit;
@@ -200,7 +231,7 @@ onMounted(() => {
         ly = x3 * sinZ + y4 * cosZ;
         lz = z4;
       } else if (p.layer === 'core') {
-        const coreBreath = prefersReduced ? 1 : 1 + Math.sin(p.phase + time * p.waveFreq) * 0.06;
+        const coreBreath = paused ? 1 : 1 + Math.sin(p.phase + time * p.waveFreq) * 0.06 * modeProfile.breathScale;
         const rCore = R * p.radiusScale * coreBreath;
         const px = p.bx * rCore;
         const py = p.by * rCore;
@@ -215,11 +246,12 @@ onMounted(() => {
         ly = x1 * sinZ + y2 * cosZ;
         lz = z2;
       } else {
-        const breath = prefersReduced
+        const breath = paused
           ? 1
           : 1 +
-            Math.sin(p.by * 3.1 + time * 1.35 + p.phase * 0.35) * 0.048 +
-            Math.cos(p.bx * 2.4 - time * 0.95) * 0.025;
+            (Math.sin(p.by * 3.1 + time * 1.35 + p.phase * 0.35) * 0.048 +
+              Math.cos(p.bx * 2.4 - time * 0.95) * 0.025) *
+              modeProfile.breathScale;
         const rShell = R * p.radiusScale * breath;
         const px = p.bx * rShell;
         const py = p.by * rShell;
@@ -261,7 +293,7 @@ onMounted(() => {
         }
       }
 
-      if (prefersReduced) {
+      if (paused) {
         dispX[i] = 0;
         dispY[i] = 0;
       } else {
@@ -287,7 +319,7 @@ onMounted(() => {
       const sinTX = Math.sin(ring.tiltX);
       const cosTZ = Math.cos(ring.tiltZ);
       const sinTZ = Math.sin(ring.tiltZ);
-      const spin = prefersReduced ? 0 : time * ring.spinRate;
+      const spin = paused ? 0 : time * ring.spinRate;
 
       for (let s = 0; s <= RING_SEGMENTS; s++) {
         const a = (s / RING_SEGMENTS) * Math.PI * 2 + spin;
@@ -450,10 +482,12 @@ onMounted(() => {
       ctx.fill();
     }
 
-    // 6. Front 3D orbital rings (z >= 0)
+    // 6. Front 3D orbital rings (z >= 0) with mode accent on outer ring
     for (let rIdx = 0; rIdx < ringData.length; rIdx++) {
       const ring = ringData[rIdx];
-      ctx.strokeStyle = `rgba(${ring.frontRgb}, ${(ring.frontAlpha * globalAlpha).toFixed(4)})`;
+      const strokeRgb = rIdx === 1 ? modeProfile.ringAccentRgb : ring.frontRgb;
+      const alphaBoost = isDragging ? 1.35 : 1;
+      ctx.strokeStyle = `rgba(${strokeRgb}, ${(ring.frontAlpha * alphaBoost * globalAlpha).toFixed(4)})`;
       ctx.lineWidth = ring.frontWidth;
       ctx.beginPath();
       for (let s = 0; s < RING_SEGMENTS; s++) {
@@ -465,21 +499,24 @@ onMounted(() => {
       ctx.stroke();
     }
 
-    if (!prefersReduced && isInView && !document.hidden) {
+    if (!paused && isInView && !document.hidden) {
       rafId = requestAnimationFrame(drawFrame);
     }
   }
 
   function syncLoop() {
-    const shouldRun = !prefersReduced && isInView && !document.hidden;
+    const shouldRun = !isPaused() && isInView && !document.hidden;
     if (shouldRun && !rafId) {
       lastTime = performance.now();
       rafId = requestAnimationFrame(drawFrame);
     } else if (!shouldRun && rafId) {
       cancelAnimationFrame(rafId);
       rafId = 0;
+      drawFrame(performance.now());
     }
   }
+  syncOrbLoop = syncLoop;
+  redrawStatic = () => drawFrame(performance.now());
 
   function resize() {
     const rect = host.getBoundingClientRect();
@@ -505,10 +542,53 @@ onMounted(() => {
     pointerPxX = relX;
     pointerPxY = relY;
     pointerActive = true;
+
+    if (isDragging && e.pointerId === dragPointerId && !isPaused()) {
+      const dx = e.clientX - lastDragX;
+      const dy = e.clientY - lastDragY;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+      dragState.yaw += dx * 0.0085;
+      dragState.pitch = Math.max(-1.1, Math.min(1.1, dragState.pitch + dy * 0.0065));
+      dragState.vx = dx * 0.34;
+      dragState.vy = dy * 0.24;
+      if (!hasNotifiedDrag && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
+        hasNotifiedDrag = true;
+        emit('interacted');
+      }
+      return;
+    }
+
     targetTiltY = (normX - 0.5) * 0.76;
     targetTiltX = (normY - 0.5) * 0.56;
     targetShiftX = (normX - 0.5) * 30;
     targetShiftY = (normY - 0.5) * 22;
+  };
+
+  const onPointerDown = (e) => {
+    if (isPaused() || e.button !== 0) return;
+    if (e.target && typeof e.target.closest === 'function') {
+      if (e.target.closest('a, button, input, textarea, select, label')) return;
+    }
+    const rect = host.getBoundingClientRect();
+    const relX = e.clientX - rect.left;
+    const relY = e.clientY - rect.top;
+    const dist = Math.hypot(relX - (layout.cx + curShiftX), relY - (layout.cy + curShiftY));
+    if (dist <= layout.radius * 1.48) {
+      isDragging = true;
+      dragPointerId = e.pointerId;
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+      host.classList.add('is-orb-dragging');
+    }
+  };
+
+  const endDrag = (e) => {
+    if (!isDragging) return;
+    if (e && dragPointerId !== null && e.pointerId !== undefined && e.pointerId !== dragPointerId) return;
+    isDragging = false;
+    dragPointerId = null;
+    host.classList.remove('is-orb-dragging');
   };
 
   const onPointerLeave = () => {
@@ -517,6 +597,7 @@ onMounted(() => {
     targetTiltY = 0;
     targetShiftX = 0;
     targetShiftY = 0;
+    endDrag();
   };
 
   const onScroll = () => {
@@ -527,7 +608,7 @@ onMounted(() => {
 
   const onVisibilityChange = () => syncLoop();
 
-  if (!prefersReduced && 'IntersectionObserver' in window) {
+  if ('IntersectionObserver' in window) {
     io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -551,12 +632,16 @@ onMounted(() => {
   window.addEventListener('resize', resize);
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('visibilitychange', onVisibilityChange);
+  host.addEventListener('pointerdown', onPointerDown, { passive: true });
   host.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerup', endDrag, { passive: true });
+  window.addEventListener('pointercancel', endDrag, { passive: true });
   host.addEventListener('pointerleave', onPointerLeave);
 
   syncLoop();
 
   cleanup = () => {
+    host.classList.remove('is-orb-dragging');
     if (rafId) {
       cancelAnimationFrame(rafId);
       rafId = 0;
@@ -572,12 +657,28 @@ onMounted(() => {
     window.removeEventListener('resize', resize);
     window.removeEventListener('scroll', onScroll);
     document.removeEventListener('visibilitychange', onVisibilityChange);
+    host.removeEventListener('pointerdown', onPointerDown);
     host.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', endDrag);
+    window.removeEventListener('pointercancel', endDrag);
     host.removeEventListener('pointerleave', onPointerLeave);
   };
 });
 
+watch(isReduced, () => {
+  syncOrbLoop?.();
+});
+
+watch(
+  () => props.mode,
+  () => {
+    if (isReduced.value) redrawStatic?.();
+  }
+);
+
 onBeforeUnmount(() => {
+  syncOrbLoop = null;
+  redrawStatic = null;
   cleanup?.();
   cleanup = null;
 });

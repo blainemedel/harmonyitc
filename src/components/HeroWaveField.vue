@@ -1,9 +1,13 @@
 <!-- Gene - Nov, 24, 2026: Full-bleed cursor-reactive harmonic wave field backing the monumental editorial Hero -->
+<!-- Gene - Dec, 26, 2026: connect HeroWaveField to shared motion preference and hero visibility flag -->
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { useMotionPreference } from '@/composables/useMotionPreference';
 
 const canvasRef = ref(null);
+const { isReduced, setHeroVisible } = useMotionPreference();
 let cleanup = null;
+let syncHeroLoop = null;
 
 onMounted(() => {
   const canvas = canvasRef.value;
@@ -12,7 +16,8 @@ onMounted(() => {
   if (!ctx) return;
 
   const host = canvas.parentElement || canvas;
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isPaused = () => isReduced.value;
 
   let width = 1200;
   let height = 720;
@@ -42,8 +47,9 @@ onMounted(() => {
     rafId = 0;
     const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
     lastTime = now;
+    const paused = isPaused();
 
-    if (!prefersReduced) {
+    if (!paused) {
       phase += dt * (0.95 + Math.abs(scrollBoost) * 0.12);
       scrollBoost *= Math.pow(0.9, dt * 60);
       currentPointerX += (targetPointerX - currentPointerX) * 0.06;
@@ -92,13 +98,13 @@ onMounted(() => {
       ctx.stroke();
     }
 
-    if (!prefersReduced && isInView && !document.hidden) {
+    if (!paused && isInView && !document.hidden) {
       rafId = requestAnimationFrame(drawFrame);
     }
   }
 
   function syncLoop() {
-    const shouldRun = !prefersReduced && isInView && !document.hidden;
+    const shouldRun = !isPaused() && isInView && !document.hidden;
     if (shouldRun && !rafId) {
       lastTime = performance.now();
       rafId = requestAnimationFrame(drawFrame);
@@ -107,6 +113,7 @@ onMounted(() => {
       rafId = 0;
     }
   }
+  syncHeroLoop = syncLoop;
 
   function resize() {
     const rect = host.getBoundingClientRect();
@@ -140,12 +147,15 @@ onMounted(() => {
 
   const onVisibilityChange = () => syncLoop();
 
-  if (!prefersReduced && 'IntersectionObserver' in window) {
+  setHeroVisible(true);
+
+  if ('IntersectionObserver' in window) {
     io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.target === host) {
             isInView = entry.isIntersecting;
+            setHeroVisible(isInView);
             syncLoop();
           }
         });
@@ -181,7 +191,13 @@ onMounted(() => {
   };
 });
 
+watch(isReduced, () => {
+  syncHeroLoop?.();
+});
+
 onBeforeUnmount(() => {
+  syncHeroLoop = null;
+  setHeroVisible(false);
   cleanup?.();
   cleanup = null;
 });

@@ -12,10 +12,12 @@ Company website and client showcase for **Harmony IT Consultancy**, built with *
 | `/about` | `AboutView` | Founding Team showcase (Paulo, Gene, Bry), 4-step working process, and unified bottom CTA |
 | `/projects` | `ProjectsView` | Platform-filtered SwitchFiber portfolio (`Web Portals`, `Admin Console`, `Mobile App`), deep-link support (`?case=<id>`), and Case Study modal with screenshot zoom + prefilled Contact CTA |
 -->
-| `/` | `HomeView` | Editorial hero with `HeroWaveField`, `HeroParticleOrb`, kinetic marquee, Capabilities accordion, SwitchFiber work bento, and unified closing CTA |
-| `/about` | `AboutView` | Founding Team showcase (Paulo, Gene, Bry), 4-step working process, and unified bottom CTA |
-| `/projects` | `ProjectsView` | Alternating SwitchFiber editorial showcase with latest links (`admin.switchfiber.ph`, `staging.switchfiber.ph`, iOS App Store for Switch Fiber Tech), deep-link support (`?case=<id>`), and Case Study modal with screenshot zoom + prefilled Contact CTA |
-| `/contact` | `ContactView` | Unified 2-column Contact Hub with validated Inquiry Form (`/api/contact`), graceful email fallback, and Direct Info sidebar |
+<!-- Gene - Dec, 26, 2026: document dedicated /projects/:slug routes, SwitchFiberEcosystem, CommandPalette, and hardened Contact Studio -->
+| `/` | `HomeView` | Editorial hero with `HeroWaveField`, drag-to-orbit `HeroParticleOrb`, kinetic marquee, Capabilities accordion, interactive `SwitchFiberEcosystem`, SwitchFiber work bento, and unified closing CTA |
+| `/about` | `AboutView` | Founding Team showcase (Paulo, Gene, Bry) with anchor links, 4-step working process, and unified bottom CTA |
+| `/projects` | `ProjectsView` | Interactive `SwitchFiberEcosystem` loop + alternating SwitchFiber showcase rows linking to dedicated case studies (with `?case=<id>` redirect compatibility) |
+| `/projects/:slug` | `ProjectDetailView` | Dedicated shareable SwitchFiber case study pages (`switchfiber-admin`, `switchfiber-subscriber`, `switchfiber-mobile`) with lightbox zoom, architecture notes, shipped modules, and static prerendered SEO |
+| `/contact` | `ContactView` | Open architectural Contact Studio with scope/type/timeline selectors, session draft persistence, live brief preview, live PHT studio clock, and hardened `/api/contact` delivery |
 
 ## Minimal Text Toggle
 

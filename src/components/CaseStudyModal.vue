@@ -2,7 +2,9 @@
 <script setup>
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { RouterLink } from 'vue-router';
-import { PROJECT_THUMBNAILS } from '@/data/mediaAssets';
+// Gene - Dec, 26, 2026: import WebP thumbnail map for CaseStudyModal picture fallback
+// import { PROJECT_THUMBNAILS } from '@/data/mediaAssets';
+import { PROJECT_THUMBNAILS, PROJECT_THUMBNAILS_WEBP } from '@/data/mediaAssets';
 import { setBodyScrollLock } from '@/composables/useScrollLock';
 
 const props = defineProps({
@@ -98,16 +100,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div
-    class="case-modal-backdrop"
-    :class="{ active: Boolean(project) }"
-    :aria-hidden="String(!project)"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="case-modal-title"
-    @click.self="emit('close')"
-  >
-    <div v-if="project" ref="modalCardRef" class="case-modal-card">
+  <!-- Gene - Dec, 26, 2026: teleport modal to body and mount dialog ARIA only while open -->
+  <Teleport to="body">
+    <div
+      v-if="project"
+      class="case-modal-backdrop active"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="case-modal-title"
+      @click.self="emit('close')"
+    >
+      <div ref="modalCardRef" class="case-modal-card">
       <button
         ref="closeBtnRef"
         id="case-modal-close"
@@ -131,13 +134,16 @@ onBeforeUnmount(() => {
         :aria-label="`Zoom ${project.caseStudy.title} screenshot`"
         @click="openZoom"
       >
-        <img
-          :src="PROJECT_THUMBNAILS[project.imageKey]"
-          :alt="project.alt"
-          :width="project.width"
-          :height="project.height"
-          decoding="async"
-        />
+        <picture>
+          <source :srcset="PROJECT_THUMBNAILS_WEBP[project.imageKey]" type="image/webp" />
+          <img
+            :src="PROJECT_THUMBNAILS[project.imageKey]"
+            :alt="project.alt"
+            :width="project.width"
+            :height="project.height"
+            decoding="async"
+          />
+        </picture>
         <span class="case-modal-zoom-chip" aria-hidden="true">Click to zoom</span>
       </button>
 
@@ -224,13 +230,17 @@ onBeforeUnmount(() => {
       >
         &times;
       </button>
-      <img
-        :src="PROJECT_THUMBNAILS[project.imageKey]"
-        :alt="project.alt"
-        :width="project.width"
-        :height="project.height"
-        class="case-modal-lightbox-img"
-      />
+      <picture>
+        <source :srcset="PROJECT_THUMBNAILS_WEBP[project.imageKey]" type="image/webp" />
+        <img
+          :src="PROJECT_THUMBNAILS[project.imageKey]"
+          :alt="project.alt"
+          :width="project.width"
+          :height="project.height"
+          class="case-modal-lightbox-img"
+        />
+      </picture>
     </div>
   </div>
+  </Teleport>
 </template>

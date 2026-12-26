@@ -1,10 +1,13 @@
 <!-- Gene - Nov, 24, 2026: Editorial alternating SwitchFiber showcase rows without redundant filter rail, preserving deep-linked CaseStudyModal -->
+<!-- Gene - Dec, 26, 2026: add SwitchFiberEcosystem map, route rows to /projects/:slug, redirect legacy ?case=, and serve WebP pictures -->
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { PROJECTS_DATA } from '@/data/siteContent';
-import { PROJECT_THUMBNAILS } from '@/data/mediaAssets';
-import CaseStudyModal from '@/components/CaseStudyModal.vue';
+// import { PROJECT_THUMBNAILS } from '@/data/mediaAssets';
+import { PROJECT_THUMBNAILS, PROJECT_THUMBNAILS_WEBP } from '@/data/mediaAssets';
+// import CaseStudyModal from '@/components/CaseStudyModal.vue';
+import SwitchFiberEcosystem from '@/components/SwitchFiberEcosystem.vue';
 import UnifiedCtaStrip from '@/components/UnifiedCtaStrip.vue';
 import { useParallaxMotion } from '@/composables/useParallaxMotion';
 import { useCardTilt } from '@/composables/useCardTilt';
@@ -28,10 +31,11 @@ const viewRef = ref(null);
 useParallaxMotion(viewRef);
 useCardTilt(viewRef);
 
+const visibleProjects = computed(() => PROJECTS_DATA.projects);
+
+/*
 const activeProject = ref(null);
 let lastTriggerEl = null;
-
-const visibleProjects = computed(() => PROJECTS_DATA.projects);
 
 function openCaseStudy(project, event) {
   lastTriggerEl = event?.currentTarget || null;
@@ -46,14 +50,16 @@ function closeCaseStudy() {
   lastTriggerEl?.focus();
   lastTriggerEl = null;
 }
+*/
 
+// Keep legacy /projects?case=<id> links working by redirecting to /projects/<id>
 watch(
   () => route.query.case,
   (caseId) => {
     if (!caseId) return;
     const matched = PROJECTS_DATA.projects.find((p) => p.id === String(caseId));
     if (matched) {
-      activeProject.value = matched;
+      router.replace(`/projects/${matched.id}`);
     }
   },
   { immediate: true }
@@ -111,6 +117,13 @@ watch(
       </div>
     </section>
 
+    <!-- Connected SwitchFiber Ecosystem Overview -->
+    <section class="ecosystem-section ecosystem-section--projects" aria-label="SwitchFiber Connected Ecosystem">
+      <div class="section-inner">
+        <SwitchFiberEcosystem />
+      </div>
+    </section>
+
     <!-- Alternating Wide Editorial Split Rows -->
     <section class="projects-editorial-section" aria-label="SwitchFiber Platforms">
       <div class="section-inner">
@@ -121,6 +134,7 @@ watch(
             class="project-row"
             :class="{ 'project-row--reversed': idx % 2 === 1 }"
           >
+            <!--
             <button
               type="button"
               class="project-media-frame work-media-parallax"
@@ -128,7 +142,6 @@ watch(
               :aria-label="`Inspect ${project.title} case study`"
               @click="openCaseStudy(project, $event)"
             >
-              <!-- Gene - Nov, 29, 2026: Eager high-priority LCP loading for first showcase project image and async decoding -->
               <img
                 :src="PROJECT_THUMBNAILS[project.imageKey]"
                 :alt="project.alt"
@@ -141,11 +154,33 @@ watch(
               />
               <span class="bento-inspect-chip" aria-hidden="true">Inspect &#8599;</span>
             </button>
+            -->
+            <RouterLink
+              :to="`/projects/${project.id}`"
+              class="project-media-frame work-media-parallax"
+              :class="project.thumbModifier"
+              :aria-label="`Read ${project.title} case study`"
+            >
+              <picture>
+                <source :srcset="PROJECT_THUMBNAILS_WEBP[project.imageKey]" type="image/webp" />
+                <img
+                  :src="PROJECT_THUMBNAILS[project.imageKey]"
+                  :alt="project.alt"
+                  :width="project.width"
+                  :height="project.height"
+                  class="project-media-img"
+                  :loading="idx === 0 ? 'eager' : 'lazy'"
+                  :fetchpriority="idx === 0 ? 'high' : 'auto'"
+                  decoding="async"
+                />
+              </picture>
+              <span class="bento-inspect-chip" aria-hidden="true">Full Case Study &#8599;</span>
+            </RouterLink>
 
             <div class="project-editorial-info">
               <div class="project-editorial-head">
-                <span class="project-editorial-index">{{ project.indexNum }}</span>
-                <span class="project-editorial-sub">{{ project.subtitle }}</span>
+                <span class="project-editorial-index mono-tag">{{ project.indexNum }}</span>
+                <span class="project-editorial-sub mono-tag">{{ project.subtitle }}</span>
               </div>
 
               <h2 class="project-editorial-title">{{ project.title }}</h2>
@@ -159,6 +194,7 @@ watch(
               </div>
 
               <div class="project-editorial-actions">
+                <!--
                 <button
                   type="button"
                   class="cta-pill-btn"
@@ -173,6 +209,20 @@ watch(
                     </svg>
                   </span>
                 </button>
+                -->
+                <RouterLink
+                  :to="`/projects/${project.id}`"
+                  class="cta-pill-btn"
+                  data-magnetic
+                >
+                  <span>Read Case Study</span>
+                  <span class="cta-arrow-pocket" aria-hidden="true">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </span>
+                </RouterLink>
 
                 <a
                   v-if="project.liveUrl"
@@ -193,6 +243,6 @@ watch(
 
     <UnifiedCtaStrip v-bind="PROJECTS_DATA.closingCta" />
 
-    <CaseStudyModal :project="activeProject" @close="closeCaseStudy" />
+    <!-- <CaseStudyModal :project="activeProject" @close="closeCaseStudy" /> -->
   </div>
 </template>

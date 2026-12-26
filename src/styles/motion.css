@@ -99,11 +99,20 @@ html.js-parallax-ready .parallax-reveal.reveal-line.is-revealed {
   animation: edMaskRise 0.85s var(--ease-out) var(--mask-delay, 0ms) both;
 }
 */
+/* Gene - Dec, 26, 2026: drop negative right/bottom margin on reveal-mask so wrapped mobile headings never clip or overlap */
+/*
 .reveal-mask {
   display: block;
   overflow: hidden;
   padding: 0.04em 0.08em 0.1em 0;
   margin: -0.04em -0.08em -0.1em 0;
+}
+*/
+.reveal-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0 0.12em;
+  margin: -0.04em 0 -0.02em;
 }
 
 .reveal-mask-inner {
@@ -310,6 +319,53 @@ html.js-parallax-ready .parallax-reveal.is-settled {
   animation-play-state: paused;
 }
 
+/* Gene - Dec, 26, 2026: add animated ecosystem conduit pulses and in-UI motion-paused class parity */
+@keyframes ecoSignalFlow {
+  0% {
+    stroke-dashoffset: 36;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ecoReturnFlow {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 24;
+  }
+}
+
+.eco-pulse-path {
+  animation: ecoSignalFlow 2.6s linear infinite;
+}
+
+.eco-return-path {
+  animation: ecoReturnFlow 3.4s linear infinite;
+}
+
+html.motion-paused .route-fade-enter-active,
+html.motion-paused .route-fade-leave-active,
+html.motion-paused .preview-swap-enter-active,
+html.motion-paused .preview-swap-leave-active,
+html.motion-paused .harmony-ribbon-track--left,
+html.motion-paused .harmony-ribbon-track--right,
+html.motion-paused .reveal-mask-inner,
+html.motion-paused .ed-live-dot,
+html.motion-paused .hero-scroll-stem,
+html.motion-paused .kinetic-marquee-track,
+html.motion-paused .eco-pulse-path,
+html.motion-paused .eco-return-path {
+  animation: none !important;
+}
+
+html.motion-paused .hero-wave-char {
+  transform: none !important;
+  will-change: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Gene - Nov, 24, 2026: Disabled masked line entrances, pulse dots, and marquee drift under reduced motion */
   .route-fade-enter-active,
@@ -321,7 +377,9 @@ html.js-parallax-ready .parallax-reveal.is-settled {
   .reveal-mask-inner,
   .ed-live-dot,
   .hero-scroll-stem,
-  .kinetic-marquee-track {
+  .kinetic-marquee-track,
+  .eco-pulse-path,
+  .eco-return-path {
     animation: none;
     transition: none;
   }

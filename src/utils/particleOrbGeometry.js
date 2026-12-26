@@ -226,3 +226,66 @@ export function buildShellEdges(particles, shellCount, maxNeighbors = 2, maxChor
 
   return edges;
 }
+
+// Gene - Dec, 26, 2026: add harmonic orb mode profiles and drag-to-orbit inertia helpers
+export const ORB_MODES = Object.freeze({
+  default: Object.freeze({
+    id: 'default',
+    label: 'Harmony Core',
+    spinRate: 0.26,
+    breathScale: 1.0,
+    ringAccentRgb: '255, 132, 66',
+    auraRgba: 'rgba(180, 208, 233, 0.14)'
+  }),
+  web: Object.freeze({
+    id: 'web',
+    label: 'Web Platforms',
+    spinRate: 0.3,
+    breathScale: 1.15,
+    ringAccentRgb: '216, 238, 255',
+    auraRgba: 'rgba(216, 238, 255, 0.17)'
+  }),
+  operations: Object.freeze({
+    id: 'operations',
+    label: 'Operations Systems',
+    spinRate: 0.36,
+    breathScale: 0.85,
+    ringAccentRgb: '180, 208, 233',
+    auraRgba: 'rgba(126, 178, 224, 0.17)'
+  }),
+  mobile: Object.freeze({
+    id: 'mobile',
+    label: 'Mobile Field Apps',
+    spinRate: 0.32,
+    breathScale: 1.22,
+    ringAccentRgb: '255, 132, 66',
+    auraRgba: 'rgba(255, 132, 66, 0.14)'
+  }),
+  portals: Object.freeze({
+    id: 'portals',
+    label: 'Digital Portals',
+    spinRate: 0.28,
+    breathScale: 1.08,
+    ringAccentRgb: '255, 152, 92',
+    auraRgba: 'rgba(255, 152, 92, 0.15)'
+  })
+});
+
+export function getOrbMode(modeId = 'default') {
+  return ORB_MODES[modeId] || ORB_MODES.default;
+}
+
+export function stepOrbInertia(state, dt) {
+  const safeDt = Math.min(0.05, Math.max(0.001, Number(dt) || 0.016));
+  const decay = Math.exp(-3.4 * safeDt);
+  const vx = (Number(state?.vx) || 0) * decay;
+  const vy = (Number(state?.vy) || 0) * decay;
+  const yaw = (Number(state?.yaw) || 0) + vx * safeDt;
+  const pitch = Math.max(-1.1, Math.min(1.1, (Number(state?.pitch) || 0) + vy * safeDt));
+  return {
+    yaw,
+    pitch,
+    vx: Math.abs(vx) < 0.0005 ? 0 : vx,
+    vy: Math.abs(vy) < 0.0005 ? 0 : vy
+  };
+}

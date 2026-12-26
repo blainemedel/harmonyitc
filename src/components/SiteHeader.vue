@@ -1,16 +1,20 @@
 <!-- Gene - Nov, 23, 2026: Sticky matte slate-navy site header and accessible mobile drawer -->
+<!-- Gene - Dec, 26, 2026: add Cmd+K trigger, /projects/* active link match, mobile drawer focus trap, and click-outside backdrop -->
 <script setup>
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { NAV_ITEMS, DISPLAY_CONFIG } from '@/data/siteContent';
 // Gene - Nov, 29, 2026: Replaced PNG brand lockup with reusable Illuminated h vector component
 // import { BRAND_ASSETS } from '@/data/mediaAssets';
 import HarmonyLogoMark from '@/components/HarmonyLogoMark.vue';
 import { setBodyScrollLock } from '@/composables/useScrollLock';
+import { useCommandPalette } from '@/composables/useCommandPalette';
 
 const route = useRoute();
+const { openCommandPalette } = useCommandPalette();
 const menuOpen = ref(false);
 const toggleBtnRef = ref(null);
+const drawerRef = ref(null);
 // Gene - Nov, 24, 2026: Added scroll-aware translucent glass header state
 const isScrolled = ref(false);
 
@@ -18,25 +22,62 @@ function updateScrollState() {
   isScrolled.value = (window.scrollY || document.documentElement.scrollTop || 0) > 24;
 }
 
+/*
 function isNavActive(to) {
   return route.path === to;
 }
+*/
+function isNavActive(to) {
+  if (to === '/projects') {
+    return route.path === '/projects' || route.path.startsWith('/projects/');
+  }
+  return route.path === to;
+}
 
-function setMenuOpen(next, restoreFocus = false) {
+async function setMenuOpen(next, restoreFocus = false) {
   menuOpen.value = next;
   setBodyScrollLock('mobile-drawer', next);
-  if (!next && restoreFocus) {
+  if (next) {
+    await nextTick();
+    const firstLink = drawerRef.value?.querySelector('a[href], button:not([disabled])');
+    firstLink?.focus();
+  } else if (restoreFocus) {
     toggleBtnRef.value?.focus();
   }
 }
 
 function toggleMenu() {
-  setMenuOpen(!menuOpen.value);
+  setMenuOpen(!menuOpen.value, menuOpen.value);
+}
+
+function openQuickJump(event) {
+  if (menuOpen.value) {
+    setMenuOpen(false);
+  }
+  openCommandPalette(event?.currentTarget || null);
 }
 
 function onKeyDown(e) {
-  if (e.key === 'Escape' && menuOpen.value) {
+  if (!menuOpen.value) return;
+  if (e.key === 'Escape') {
     setMenuOpen(false, true);
+    return;
+  }
+  if (e.key === 'Tab' && drawerRef.value) {
+    const focusables = [
+      toggleBtnRef.value,
+      ...Array.from(drawerRef.value.querySelectorAll('a[href], button:not([disabled])'))
+    ].filter(Boolean);
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 }
 
@@ -113,6 +154,17 @@ onBeforeUnmount(() => {
           </RouterLink>
         </nav>
 
+        <button
+          type="button"
+          class="header-cmd-btn mono-tag"
+          aria-label="Open quick navigation palette (Command K)"
+          title="Quick jump (Cmd/Ctrl + K)"
+          @click="openQuickJump($event)"
+        >
+          <span>Jump</span>
+          <kbd class="header-cmd-kbd">&#8984;K</kbd>
+        </button>
+
         <RouterLink v-if="DISPLAY_CONFIG.showHeaderCta" to="/contact" class="cta-pill-btn">
           <span>Let's Start</span>
           <span class="cta-arrow-pocket" aria-hidden="true">
@@ -142,7 +194,15 @@ onBeforeUnmount(() => {
     </div>
   </header>
 
+  <div
+    v-if="menuOpen"
+    class="mobile-drawer-backdrop"
+    aria-hidden="true"
+    @click="setMenuOpen(false, true)"
+  />
+
   <nav
+    ref="drawerRef"
     id="mobile-drawer"
     class="mobile-drawer"
     :class="{ open: menuOpen }"
@@ -161,6 +221,16 @@ onBeforeUnmount(() => {
     >
       {{ item.label }}
     </RouterLink>
+
+    <button
+      type="button"
+      class="mobile-drawer-cmd-btn"
+      :tabindex="menuOpen ? 0 : -1"
+      @click="openQuickJump($event)"
+    >
+      <span>Quick Search &amp; Actions</span>
+      <kbd class="header-cmd-kbd mono-tag">&#8984;K</kbd>
+    </button>
 
     <div v-if="DISPLAY_CONFIG.showHeaderCta" class="mobile-drawer-cta-wrap">
       <RouterLink

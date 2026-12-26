@@ -1,10 +1,14 @@
 <!-- Gene - Nov, 23, 2026: Fullscreen matte slate-navy backdrop with corner coil and interactive particle canvas -->
+<!-- Gene - Dec, 26, 2026: sync with shared motion preference and skip overlapping sine waves while Home hero is visible -->
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import { useMotionPreference } from '@/composables/useMotionPreference';
 
 const canvasRef = ref(null);
+const { isReduced, heroVisible } = useMotionPreference();
 let rafId = null;
 let cleanupListeners = null;
+let syncBackdropLoop = null;
 
 onMounted(() => {
   const canvas = canvasRef.value;
@@ -12,7 +16,9 @@ onMounted(() => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Gene - Dec, 26, 2026: read live shared motion state instead of one-time matchMedia snapshot
+  // const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMotionPaused = () => isReduced.value;
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -54,7 +60,9 @@ onMounted(() => {
   function syncParticleCount() {
     // Gene - Nov, 24, 2026: Reduced particle density ~35% for cleaner studio backdrop breathing room
     /* const targetCount = Math.min(72, Math.max(24, Math.round((width * height) / 22000))); */
-    const targetCount = Math.min(46, Math.max(16, Math.round((width * height) / 34000)));
+    // Gene - Dec, 26, 2026: trim ambient particle cap further to cut per-frame pair checks
+    /* const targetCount = Math.min(46, Math.max(16, Math.round((width * height) / 34000))); */
+    const targetCount = Math.min(34, Math.max(14, Math.round((width * height) / 42000)));
     while (particles.length < targetCount) {
       particles.push(createParticle(true));
     }
@@ -71,7 +79,7 @@ onMounted(() => {
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     syncParticleCount();
-    if (prefersReduced) {
+    if (isMotionPaused()) {
       render(performance.now());
     }
   }
@@ -81,7 +89,8 @@ onMounted(() => {
   let lastTime = performance.now();
 
   function render(now) {
-    if (document.hidden && !prefersReduced) {
+    const paused = isMotionPaused();
+    if (document.hidden && !paused) {
       rafId = null;
       return;
     }
@@ -92,10 +101,10 @@ onMounted(() => {
 
     ctx.clearRect(0, 0, width, height);
 
-    const linkDist = width < 640 ? 96 : 128;
-    const pointerDist = width < 640 ? 130 : 175;
+    const linkDist = width < 640 ? 92 : 118;
+    const pointerDist = width < 640 ? 124 : 165;
     const tSec = now * 0.001;
-    const wavePhase = prefersReduced ? 0 : tSec * 0.65;
+    const wavePhase = paused ? 0 : tSec * 0.65;
     const pNormX = pointer.active ? pointer.x / Math.max(1, width) : 0.5;
     const pNormY = pointer.active ? pointer.y / Math.max(1, height) : 0.5;
 
@@ -117,23 +126,26 @@ onMounted(() => {
     ctx.fillStyle = glow2;
     ctx.fillRect(0, 0, width, height);
 
+    // Gene - Dec, 26, 2026: skip background sine strokes while HeroWaveField is visible so wave lines do not overlap
     const scrollShift = (window.scrollY || window.pageYOffset || 0) * 0.04;
-    for (let w = 0; w < 5; w++) {
-      ctx.beginPath();
-      const baseY = height * (0.26 + w * 0.13) - (scrollShift % 60);
-      const amp = 18 + w * 5;
-      const freq = 0.0042 + w * 0.0008;
-      for (let x = 0; x <= width; x += 18) {
-        const y =
-          baseY +
-          Math.sin(x * freq + wavePhase * (0.95 + w * 0.14) + w * 1.1) * amp +
-          Math.cos(x * freq * 0.52 - wavePhase * 0.65) * (amp * 0.42);
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+    if (!heroVisible.value) {
+      for (let w = 0; w < 5; w++) {
+        ctx.beginPath();
+        const baseY = height * (0.26 + w * 0.13) - (scrollShift % 60);
+        const amp = 18 + w * 5;
+        const freq = 0.0042 + w * 0.0008;
+        for (let x = 0; x <= width; x += 18) {
+          const y =
+            baseY +
+            Math.sin(x * freq + wavePhase * (0.95 + w * 0.14) + w * 1.1) * amp +
+            Math.cos(x * freq * 0.52 - wavePhase * 0.65) * (amp * 0.42);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = w === 2 ? 'rgba(216, 238, 255, 0.11)' : 'rgba(156, 183, 212, 0.065)';
+        ctx.lineWidth = w === 2 ? 1.4 : 1;
+        ctx.stroke();
       }
-      ctx.strokeStyle = w === 2 ? 'rgba(216, 238, 255, 0.11)' : 'rgba(156, 183, 212, 0.065)';
-      ctx.lineWidth = w === 2 ? 1.4 : 1;
-      ctx.stroke();
     }
 
     for (let r = ripples.length - 1; r >= 0; r--) {
@@ -156,7 +168,7 @@ onMounted(() => {
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
 
-      if (!prefersReduced) {
+      if (!paused) {
         p.x += p.vx * dtNorm;
         p.y += (p.vy - scrollImpulse * 0.08 * p.depth) * dtNorm;
 
@@ -225,7 +237,7 @@ onMounted(() => {
         }
       }
 
-      const twinkle = prefersReduced ? 1 : 0.82 + Math.sin(tSec * 1.4 + p.phase) * 0.18;
+      const twinkle = paused ? 1 : 0.82 + Math.sin(tSec * 1.4 + p.phase) * 0.18;
       const finalAlpha = Math.min(0.85, (p.alpha + boost) * twinkle);
       const radius = p.baseR * (1 + boost * 0.55);
 
@@ -235,8 +247,10 @@ onMounted(() => {
       ctx.fill();
     }
 
-    if (!prefersReduced) {
+    if (!paused) {
       rafId = requestAnimationFrame(render);
+    } else {
+      rafId = null;
     }
   }
 
@@ -251,7 +265,7 @@ onMounted(() => {
   };
 
   const onPointerDown = (e) => {
-    if (prefersReduced) return;
+    if (isMotionPaused()) return;
     ripples.push({
       x: e.clientX,
       y: e.clientY,
@@ -267,12 +281,19 @@ onMounted(() => {
     lastScrollY = curY;
   };
 
-  const onVisibilityChange = () => {
-    if (!document.hidden && !prefersReduced && rafId === null) {
+  syncBackdropLoop = () => {
+    const paused = isMotionPaused();
+    if (!document.hidden && !paused && rafId === null) {
       lastTime = performance.now();
       rafId = requestAnimationFrame(render);
+    } else if ((document.hidden || paused) && rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+      if (paused) render(performance.now());
     }
   };
+
+  const onVisibilityChange = () => syncBackdropLoop?.();
 
   resize();
   window.addEventListener('resize', resize);
@@ -283,9 +304,7 @@ onMounted(() => {
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('visibilitychange', onVisibilityChange);
 
-  if (!prefersReduced) {
-    rafId = requestAnimationFrame(render);
-  }
+  syncBackdropLoop();
 
   cleanupListeners = () => {
     window.removeEventListener('resize', resize);
@@ -298,7 +317,12 @@ onMounted(() => {
   };
 });
 
+watch(isReduced, () => {
+  syncBackdropLoop?.();
+});
+
 onBeforeUnmount(() => {
+  syncBackdropLoop = null;
   if (rafId !== null) {
     cancelAnimationFrame(rafId);
     rafId = null;
@@ -312,6 +336,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-grain" aria-hidden="true" />
     <canvas ref="canvasRef" class="ambient-particle-canvas" aria-hidden="true" />
     <svg class="ambient-corner-coil" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>

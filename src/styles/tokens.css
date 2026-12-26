@@ -44,10 +44,15 @@
   );
 
   /* Semantic Typography & Accents */
-  --text-primary: #fdffff;
-  --text-secondary: #d8eeff;
+  /* Gene - Dec, 26, 2026: lift muted and body contrast slightly for WCAG AA legibility on slate-navy */
+  /*
   --text-body: #b2c7e0;
   --text-muted: #9cb7d4;
+  */
+  --text-primary: #fdffff;
+  --text-secondary: #d8eeff;
+  --text-body: #c0d4ea;
+  --text-muted: #aac4de;
 
   --accent-ice: #b4d0e9;
   --accent-ice-dark: #295e87;
@@ -75,6 +80,8 @@
   /* Gene - Nov, 24, 2026: Removed unused --font-condensed token after dropping KineticCylinder */
   /* Typography & Motion */
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Gene - Dec, 26, 2026: add JetBrains Mono token for technical indices, specs, and live studio telemetry */
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   /* --font-condensed: 'Anton', 'Oswald', Impact, sans-serif; */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
